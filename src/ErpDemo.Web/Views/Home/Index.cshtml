@@ -4,12 +4,20 @@
 }
 <div class="p-4 p-md-5 mb-4 bg-light rounded-3">
     <h1>Mobilya Atölyesi ERP Demosu</h1>
-    <p class="lead">Hammaddeden mamule uzanan üretim sürecinin ilk adımı: malzeme kartları.</p>
+    <p class="lead">Hammaddeden mamule: malzeme kartları, ürün ağaçları ve müşteri siparişleri.</p>
     <p>Malzeme kartları; stok kaleminin kodunu, türünü, ölçü birimini ve kritik stok seviyesini tanımlar.</p>
     <p>Bu proje ERP süreçlerini öğrenmek için geliştirilmiş bir demodur.</p>
     <a class="btn btn-primary" asp-controller="Materials" asp-action="Index">Malzemeleri görüntüle</a>
 </div>
 <div class="row g-3">
+    <div class="col-md-6"><div class="card h-100"><div class="card-body">
+        <h2 class="h5">Açık siparişler</h2><p class="display-6">@Model.OpenOrderCount.ToString("N0")</p>
+        <a asp-controller="SalesOrders" asp-action="Index" asp-route-status="Open">Siparişleri görüntüle</a>
+    </div></div></div>
+    <div class="col-md-6"><div class="card h-100 border-danger"><div class="card-body">
+        <h2 class="h5">Termini geçen siparişler</h2><p class="display-6">@Model.OverdueOrderCount.ToString("N0")</p>
+        <small class="text-muted">Sevk edilmemiş ve termin tarihi geçmiş siparişler.</small>
+    </div></div></div>
     <div class="col-md-6">
         <div class="card h-100"><div class="card-body">
             <h2 class="h5">Toplam malzeme</h2>

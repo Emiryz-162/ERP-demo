@@ -87,6 +87,11 @@ public class MaterialsController(ErpDbContext db) : Controller
         model.StockQuantity = material.StockQuantity;
         if (await CodeExists(model.Code, id))
             ModelState.AddModelError(nameof(model.Code), DuplicateCodeMessage);
+        // Reçete ve siparişlerdeki mamul türü, kart düzenlenirken de korunur.
+        if (model.Type != MaterialType.FinishedGood && await db.SalesOrders.AnyAsync(o => o.ProductId == id))
+            ModelState.AddModelError(nameof(model.Type), "Siparişlerde kullanılan malzeme mamul türünde kalmalıdır.");
+        if (model.Type == MaterialType.RawMaterial && await db.BillOfMaterials.AnyAsync(b => b.ProductId == id))
+            ModelState.AddModelError(nameof(model.Type), "Ürün ağacı bulunan malzeme hammadde yapılamaz.");
         if (!ModelState.IsValid) return View(model);
 
         material.Code = model.Code;
@@ -125,6 +130,13 @@ public class MaterialsController(ErpDbContext db) : Controller
     {
         var material = await db.Materials.FindAsync(id);
         if (material is null) return NotFound();
+        if (await db.BillOfMaterials.AnyAsync(b => b.ProductId == id) ||
+            await db.BomLines.AnyAsync(l => l.ComponentId == id) ||
+            await db.SalesOrders.AnyAsync(o => o.ProductId == id))
+        {
+            TempData["Error"] = "Bu malzeme başka kayıtlarda kullanıldığı için silinemez.";
+            return RedirectToAction(nameof(Index));
+        }
         db.Materials.Remove(material);
         try
         {

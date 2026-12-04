@@ -1,0 +1,6 @@
+@model Customer
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /><span asp-validation-for="City" class="text-danger"></span></div>
+<button class="btn btn-primary" type="submit">Kaydet</button> <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>

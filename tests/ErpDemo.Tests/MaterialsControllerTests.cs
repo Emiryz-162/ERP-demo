@@ -148,7 +148,10 @@ public class MaterialsControllerTests
     {
         await using var db = TestDatabase.Create();
         SeedData.Initialize(db);
-        var id = await db.Materials.Select(m => m.Id).FirstAsync();
+        var unused = new Material { Code = "UNUSED", Name = "Kullanılmayan malzeme" };
+        db.Materials.Add(unused);
+        await db.SaveChangesAsync();
+        var id = unused.Id;
         var controller = TestDatabase.WithTempData(new MaterialsController(db));
 
         Assert.IsType<RedirectToActionResult>(await controller.DeleteConfirmed(id));

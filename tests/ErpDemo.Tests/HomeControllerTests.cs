@@ -17,6 +17,8 @@ public class HomeControllerTests
         var model = Assert.IsType<DashboardViewModel>(result.Model);
         Assert.Equal(15, model.MaterialCount);
         Assert.Equal(3, model.CriticalMaterialCount);
+        Assert.Equal(3, model.OpenOrderCount);
+        Assert.Equal(2, model.OverdueOrderCount);
     }
 }
 

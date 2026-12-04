@@ -22,7 +22,10 @@
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Materials" ? "active" : "")"
                                asp-controller="Materials" asp-action="Index">Malzemeler</a>
                         </li>
-                        @foreach (var module in new[] { "Ürün Ağaçları", "Siparişler", "İş Emirleri", "Stok Hareketleri", "Raporlar", "Entegrasyon" })
+                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "BillOfMaterials" ? "active" : "")" asp-controller="BillOfMaterials" asp-action="Index">Ürün Ağaçları</a></li>
+                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SalesOrders" ? "active" : "")" asp-controller="SalesOrders" asp-action="Index">Siparişler</a></li>
+                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index">Müşteriler</a></li>
+                        @foreach (var module in new[] { "İş Emirleri", "Stok Hareketleri", "Raporlar", "Entegrasyon" })
                         {
                             <li class="nav-item">
                                 <a class="nav-link disabled" href="#" aria-disabled="true" tabindex="-1">@module</a>

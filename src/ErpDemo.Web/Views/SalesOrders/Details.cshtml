@@ -1,0 +1,11 @@
+@model SalesOrder
+@{ ViewData["Title"] = "Sipariş Detayı"; }
+<h1>Sipariş Detayı</h1>
+<partial name="_OrderDetails" model="Model" />
+@if (Model.Status == SalesOrderStatus.Open)
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+}
+else { <p class="text-muted">Bu sipariş salt okunurdur. Yalnızca açık siparişler düzenlenebilir veya silinebilir.</p> }
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>

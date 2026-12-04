@@ -13,7 +13,9 @@ public class HomeController(ErpDbContext db) : Controller
     {
         MaterialCount = await db.Materials.CountAsync(),
         CriticalMaterialCount = await db.Materials.CountAsync(
-            m => m.StockQuantity <= m.CriticalStockLevel)
+            m => m.StockQuantity <= m.CriticalStockLevel),
+        OpenOrderCount = await db.SalesOrders.CountAsync(o => o.Status == SalesOrderStatus.Open),
+        OverdueOrderCount = await db.SalesOrders.CountAsync(o => o.Status != SalesOrderStatus.Shipped && o.DueDate < DateTime.Today)
     });
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

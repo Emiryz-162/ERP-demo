@@ -14,6 +14,7 @@ builder.Services.AddControllersWithViews(options =>
 });
 builder.Services.AddDbContext<ErpDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ErpDb")));
+builder.Services.AddScoped<ErpDemo.Web.Services.OrderNumberGenerator>();
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
     options.SetDefaultCulture("tr-TR")

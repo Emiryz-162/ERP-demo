@@ -1,0 +1,7 @@
+@model SalesOrder
+@{ ViewData["Title"] = "Sipariş Sil"; }
+<h1>Sipariş Sil</h1>
+<div class="alert alert-warning">Bu siparişi silmek istiyor musunuz?</div>
+<partial name="_OrderDetails" model="Model" />
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post"><button type="submit" class="btn btn-danger">Sil</button>
+<a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a></form>

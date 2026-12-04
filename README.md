@@ -17,7 +17,9 @@ dotnet run --project src/ErpDemo.Web --launch-profile https
 ```
 
 Başlangıçta `Database.Migrate()` şemayı oluşturur/günceller. Ardından `SeedData.Initialize(db)`,
-malzeme tablosu boşsa 15 örnek kayıt ekler; mevcut kartları değiştirmez.
+her tabloyu bağımsız kontrol eder: boşsa 15 malzeme, 6 ürün ağacı, 4 kurgusal müşteri ve
+6 sipariş ekler; mevcut kartları değiştirmez. Örnek malzeme kodları yoksa ilgili reçete ve
+siparişler atlanır. İki siparişin termini bugüne göre geçmiş, biri sevk edilmiş durumdadır.
 Veritabanını önceden oluşturmak zorunlu değildir. LocalDB kurulu ve erişilebilir olmalıdır.
 
 ## Kodun yapısı
@@ -27,8 +29,8 @@ Veritabanını önceden oluşturmak zorunlu değildir. LocalDB kurulu ve erişil
 - `ViewModels/`: liste filtreleri, dashboard sayıları ve stok alanını bağlamayan düzenleme modeli.
 - `Controllers/`: async CRUD, kod tekrarı kontrolü ve kullanıcıya anlaşılır hata mesajları.
 - `Views/`: Bootstrap 5 ile Türkçe Razor sayfaları.
-- `Services/`: sonraki modüllerin iş kuralları için ayrılmıştır.
-- `Migrations/`: EF aracıyla üretilmiş InitialCreate ve model snapshot.
+- `Services/`: yıl ve sıra bazında sipariş numarası üreten test edilebilir servis.
+- `Migrations/`: EF aracıyla üretilmiş InitialCreate, AddBomAndSalesOrders ve model snapshot.
 - `tests/ErpDemo.Tests/`: xUnit; EF InMemory ile SQL Server gerektirmeyen davranış testleri.
 
 ## Mülakatta anlatılabilecek ERP kuralları
@@ -66,4 +68,25 @@ açılmadan kontrol edilir. InMemory, SQL Server unique index ve foreign key dav
 uygulamaz; gerçek SQL Server eşzamanlılık/ilişki davranışları bu testlerin kapsamı dışındadır.
 
 Bu proje ERP süreçlerini öğrenmek için geliştirilmiş bir demodur.
+
+## Ürün ağaçları ve siparişler
+
+Her mamul veya yarı mamulün tek ürün ağacı olabilir. Bileşen miktarı bir birim ürün içindir;
+aynı bileşen tekrar eklendiğinde miktarı artırılır. Örnek masa ve sandalye reçeteleri yarı
+mamul seviyelerini gösterir. Modül 4 iş emirleri yalnızca doğrudan bileşenleri açacaktır.
+
+Sipariş tek mamul içerir; gerçek ERP sistemlerinde sipariş satırları kullanılır. Sipariş
+numarası `SO-2026-0001` biçiminde, kayıt yılının mevcut en büyük sırasından üretilir.
+Numara üretimi ve kayıt SQL Server'da aynı serializable işlem içinde yapılır; unique index
+tekilliği korur. Yalnızca açık siparişler düzenlenebilir ve silinebilir. Durum formdan alınmaz;
+üretim ve sevk geçişleri sonraki modüllerde eklenecektir. Müşteri ve durum filtreleri,
+termini geçen sipariş uyarıları ve dashboard sayaçları kullanılabilir.
+
+```powershell
+dotnet ef migrations add AddBomAndSalesOrders -p src/ErpDemo.Web
+```
+
+Yeni testler reçete satırı birleştirmeyi, kendi kendine bileşen yasağını, ilişkili kayıtların
+korunmasını, sipariş numarası üretimini, tarih/miktar kurallarını, açık sipariş kısıtını,
+filtreleri ve mevcut verileri koruyan bağımsız seed akışını doğrular.
 

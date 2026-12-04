@@ -1,0 +1,9 @@
+@model ErpDemo.Web.ViewModels.SalesOrderFormViewModel
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="CustomerId" class="form-label"></label><select asp-for="CustomerId" asp-items="Model.Customers" class="form-select"><option value="">Müşteri seçiniz</option></select><span asp-validation-for="CustomerId" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="ProductId" class="form-label"></label><select asp-for="ProductId" asp-items="Model.Products" class="form-select"><option value="">Mamul seçiniz</option></select><span asp-validation-for="ProductId" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" asp-format="{0:0.###}" type="text" inputmode="decimal" class="form-control" /><div class="form-text">Ondalık için virgül kullanınız; en fazla üç ondalık basamak.</div><span asp-validation-for="Quantity" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="OrderDate" class="form-label"></label><input asp-for="OrderDate" class="form-control" /><span asp-validation-for="OrderDate" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" class="form-control" /><span asp-validation-for="DueDate" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control"></textarea><span asp-validation-for="Notes" class="text-danger"></span></div>
+<button type="submit" class="btn btn-primary">Kaydet</button> <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>

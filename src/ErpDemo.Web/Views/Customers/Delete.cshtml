@@ -1,0 +1,8 @@
+@model Customer
+@{ ViewData["Title"] = "Müşteri Sil"; }
+<h1>Müşteri Sil</h1>
+<div class="alert alert-warning">@Model.Code — @Model.Name müşterisini silmek istiyor musunuz? Siparişleri bulunan müşteri silinemez.</div>
+<p>Şehir: @Model.City</p>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+<button type="submit" class="btn btn-danger">Sil</button> <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>

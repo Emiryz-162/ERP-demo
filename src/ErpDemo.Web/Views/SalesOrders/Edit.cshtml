@@ -1,0 +1,6 @@
+@model ErpDemo.Web.ViewModels.SalesOrderFormViewModel
+@{ ViewData["Title"] = "Sipariş Düzenle"; }
+<h1>Sipariş Düzenle</h1>
+<div class="row"><div class="col-lg-6"><form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+<input asp-for="Id" type="hidden" /><partial name="_OrderForm" model="Model" /></form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

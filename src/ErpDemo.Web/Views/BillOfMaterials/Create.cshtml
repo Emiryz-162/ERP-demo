@@ -1,0 +1,15 @@
+@model ErpDemo.Web.ViewModels.BomCreateViewModel
+@{ ViewData["Title"] = "Yeni Ürün Ağacı"; }
+<h1>Yeni Ürün Ağacı</h1>
+<div class="row"><div class="col-lg-6">
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="ProductId" class="form-label"></label>
+        <select asp-for="ProductId" asp-items="Model.Products" class="form-select"><option value="">Mamul seçiniz</option></select>
+        <span asp-validation-for="ProductId" class="text-danger"></span>
+        <div class="form-text">Ürün ağacı bulunmayan mamul ve yarı mamuller listelenir.</div></div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+    <button class="btn btn-primary" type="submit">Kaydet</button> <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

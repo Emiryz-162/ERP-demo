@@ -1,0 +1,37 @@
+@model ErpDemo.Web.ViewModels.BomDetailsViewModel
+@{ ViewData["Title"] = "Ürün Ağacı Bileşenleri"; }
+<h1>@Model.Bom.Product.Code — @Model.Bom.Product.Name</h1>
+<p>@Model.Bom.Description</p>
+<p class="text-muted">Oluşturma: @Model.Bom.CreatedAt.ToString("g") · Miktarlar 1 birim mamul içindir (@Model.Bom.Product.Unit.GetDisplayName()).</p>
+<div class="table-responsive"><table class="table table-striped align-middle">
+<thead><tr><th>Bileşen kodu</th><th>Adı</th><th>Tür</th><th class="text-end">Miktar</th><th>Birim</th><th>İşlemler</th></tr></thead>
+<tbody>
+@foreach (var line in Model.Bom.Lines.OrderBy(l => l.Component.Code))
+{
+    <tr><td>@line.Component.Code</td><td>@line.Component.Name</td><td>@line.Component.Type.GetDisplayName()</td>
+        <td class="text-end">@line.Quantity.ToString("N3")</td><td>@line.Component.Unit.GetDisplayName()</td>
+        <td><form asp-action="RemoveLine" asp-route-id="@Model.Bom.Id" method="post">
+            <input type="hidden" name="lineId" value="@line.Id" />
+            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="@line.Component.Code bileşenini çıkar">Çıkar</button>
+        </form></td></tr>
+}
+@if (Model.Bom.Lines.Count == 0) { <tr><td colspan="6">Henüz bileşen eklenmedi.</td></tr> }
+</tbody></table></div>
+<div class="card my-4"><div class="card-body">
+<h2 class="h5">Bileşen ekle</h2>
+<form asp-action="AddLine" asp-route-id="@Model.Bom.Id" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-7"><label asp-for="Input.ComponentId" class="form-label"></label>
+            <select asp-for="Input.ComponentId" asp-items="Model.Components" class="form-select"><option value="">Bileşen seçiniz</option></select>
+            <span asp-validation-for="Input.ComponentId" class="text-danger"></span></div>
+        <div class="col-md-3"><label asp-for="Input.Quantity" class="form-label"></label>
+            <input asp-for="Input.Quantity" asp-format="{0:0.###}" type="text" inputmode="decimal" class="form-control" />
+            <span asp-validation-for="Input.Quantity" class="text-danger"></span></div>
+        <div class="col-md-2"><button class="btn btn-primary" type="submit">Ekle</button></div>
+    </div>
+    <div class="form-text">1 birim mamul için gereken miktar. Ondalık için virgül kullanınız. Mevcut bileşenin miktarı artırılır.</div>
+</form></div></div>
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+<a asp-action="Delete" asp-route-id="@Model.Bom.Id" class="btn btn-outline-danger">Ürün ağacını sil</a>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
