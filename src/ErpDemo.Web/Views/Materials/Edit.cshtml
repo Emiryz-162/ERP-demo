@@ -1,0 +1,50 @@
+@model ErpDemo.Web.ViewModels.MaterialEditViewModel
+@{
+    ViewData["Title"] = "Malzeme Düzenle";
+}
+<h1 class="mb-4">Malzeme Düzenle</h1>
+<div class="row">
+    <div class="col-lg-6">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" maxlength="30" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" maxlength="150" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Type" class="form-label"></label>
+                <select asp-for="Type" asp-items="Html.GetEnumSelectList<MaterialType>()" class="form-select"></select>
+                <span asp-validation-for="Type" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Unit" class="form-label"></label>
+                <select asp-for="Unit" asp-items="Html.GetEnumSelectList<UnitOfMeasure>()" class="form-select"></select>
+                <span asp-validation-for="Unit" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="current-stock" class="form-label">Stok</label>
+                <input id="current-stock" class="form-control" value="@Model.StockQuantity.ToString("N3")" readonly aria-describedby="stock-help" />
+                <div id="stock-help" class="form-text">Stok miktarı stok hareketleri ile değişir.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CriticalStockLevel" class="form-label"></label>
+                <input asp-for="CriticalStockLevel" asp-format="{0:0.###}" type="text" inputmode="decimal" class="form-control" aria-describedby="critical-help" />
+                <div id="critical-help" class="form-text">Stok bu seviyeye indiğinde ikmal gerekir. Ondalık için virgül kullanınız.</div>
+                <span asp-validation-for="CriticalStockLevel" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

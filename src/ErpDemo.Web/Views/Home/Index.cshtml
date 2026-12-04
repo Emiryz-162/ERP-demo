@@ -1,0 +1,27 @@
+@model ErpDemo.Web.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+}
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3">
+    <h1>Mobilya Atölyesi ERP Demosu</h1>
+    <p class="lead">Hammaddeden mamule uzanan üretim sürecinin ilk adımı: malzeme kartları.</p>
+    <p>Malzeme kartları; stok kaleminin kodunu, türünü, ölçü birimini ve kritik stok seviyesini tanımlar.</p>
+    <p>Bu proje ERP süreçlerini öğrenmek için geliştirilmiş bir demodur.</p>
+    <a class="btn btn-primary" asp-controller="Materials" asp-action="Index">Malzemeleri görüntüle</a>
+</div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Toplam malzeme</h2>
+            <p class="display-6 mb-0">@Model.MaterialCount.ToString("N0")</p>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 border-warning"><div class="card-body">
+            <h2 class="h5">Kritik stoktaki malzeme</h2>
+            <p class="display-6 mb-0">@Model.CriticalMaterialCount.ToString("N0")</p>
+            <small class="text-muted">Stok miktarı kritik seviyeye eşit veya daha düşük olan kartlar.</small>
+        </div></div>
+    </div>
+</div>
+

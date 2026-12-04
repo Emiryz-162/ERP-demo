@@ -1,0 +1,48 @@
+using ErpDemo.Web.Data;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllersWithViews(options =>
+{
+    options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor(
+        (value, field) => $"{field} alanı için geçerli bir değer giriniz.");
+    options.ModelBindingMessageProvider.SetValueMustBeANumberAccessor(
+        field => $"{field} alanına bir sayı giriniz.");
+    options.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(
+        _ => "Bu alan zorunludur.");
+});
+builder.Services.AddDbContext<ErpDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("ErpDb")));
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.SetDefaultCulture("tr-TR")
+        .AddSupportedCultures("tr-TR")
+        .AddSupportedUICultures("tr-TR");
+    // Demo her istekte Türkçe sayı ve tarih biçimini kullanır.
+    options.RequestCultureProviders.Clear();
+});
+
+var app = builder.Build();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+// Önce şema güncellenir, ardından yalnızca boş tabloya örnek kayıtlar eklenir.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ErpDbContext>();
+    db.Database.Migrate();
+    SeedData.Initialize(db);
+}
+app.UseRequestLocalization();
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthorization();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.Run();
+

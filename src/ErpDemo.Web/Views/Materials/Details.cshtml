@@ -1,0 +1,9 @@
+@model Material
+@{
+    ViewData["Title"] = "Malzeme Detayı";
+}
+<h1 class="mb-4">Malzeme Detayı</h1>
+<partial name="_MaterialDetails" model="Model" />
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+

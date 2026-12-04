@@ -1,0 +1,13 @@
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // tr-TR ondalık ayıracı virgüldür; istemci ve sunucu aynı biçimi doğrular.
+    $.validator.methods.number = function (value, element) {
+        return this.optional(element) || /^-?\d+(,\d+)?$/.test(value);
+    };
+    $.validator.methods.range = function (value, element, parameters) {
+        var number = Number(value.replace(",", "."));
+        return this.optional(element) || (number >= parameters[0] && number <= parameters[1]);
+    };
+</script>
+

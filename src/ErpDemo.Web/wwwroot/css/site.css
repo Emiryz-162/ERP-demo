@@ -1,0 +1,7 @@
+html { font-size: 16px; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > .container { flex: 1; }
+.table th, .table td { vertical-align: middle; }
+.field-validation-error, .validation-summary-errors { color: #b02a37; }
+.input-validation-error { border-color: #b02a37; }
+

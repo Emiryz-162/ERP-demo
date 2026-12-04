@@ -1,0 +1,13 @@
+@model Material
+@{
+    ViewData["Title"] = "Malzeme Sil";
+}
+<h1>Malzeme Sil</h1>
+<div class="alert alert-warning">Bu malzemeyi silmek istediğinizden emin misiniz?</div>
+<partial name="_MaterialDetails" model="Model" />
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Malzemeyi sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+

@@ -1,0 +1,39 @@
+using System.ComponentModel.DataAnnotations;
+using ErpDemo.Web.Models;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
+namespace ErpDemo.Web.ViewModels;
+
+/// <summary>Stok miktarı düzenleme isteğinden alınmaz; stok hareketleriyle değişir.</summary>
+public class MaterialEditViewModel
+{
+    public int Id { get; set; }
+
+    [Required(ErrorMessage = "Malzeme kodu zorunludur.")]
+    [StringLength(30, ErrorMessage = "Kod en fazla 30 karakter olabilir.")]
+    [Display(Name = "Kod")]
+    public string Code { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Malzeme adı zorunludur.")]
+    [StringLength(150, ErrorMessage = "Ad en fazla 150 karakter olabilir.")]
+    [Display(Name = "Ad")]
+    public string Name { get; set; } = string.Empty;
+
+    [EnumDataType(typeof(MaterialType), ErrorMessage = "Geçerli bir malzeme türü seçiniz.")]
+    [Display(Name = "Tür")]
+    public MaterialType Type { get; set; }
+
+    [EnumDataType(typeof(UnitOfMeasure), ErrorMessage = "Geçerli bir birim seçiniz.")]
+    [Display(Name = "Birim")]
+    public UnitOfMeasure Unit { get; set; }
+
+    [Range(typeof(decimal), "0", "999999999999999.999", ParseLimitsInInvariantCulture = true,
+        ErrorMessage = "Kritik seviye 0 ile 999.999.999.999.999,999 arasında olmalıdır.")]
+    [Display(Name = "Kritik Seviye")]
+    public decimal CriticalStockLevel { get; set; }
+
+    [BindNever]
+    [Display(Name = "Stok")]
+    public decimal StockQuantity { get; set; }
+}
+
