@@ -1,0 +1,12 @@
+@model ErpDemo.Web.ViewModels.StockAdjustmentViewModel
+@{ ViewData["Title"] = "Stok Düzeltme"; }
+<h1>Stok Düzeltme</h1>
+<p class="text-muted">Sayım farkını nedeni ile kaydediniz. Çıkış hareketi stoğu negatif yapamaz.</p>
+<form asp-action="Adjustment" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="MaterialId" class="form-label"></label><select asp-for="MaterialId" asp-items="Model.Materials" class="form-select"><option value="">Malzeme seçiniz</option></select></div>
+    <div class="mb-3"><label asp-for="MovementType" class="form-label"></label><select asp-for="MovementType" asp-items="Html.GetEnumSelectList<MovementType>()" class="form-select"></select></div>
+    <div class="mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" type="text" inputmode="decimal" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="Reason" class="form-label"></label><textarea asp-for="Reason" class="form-control"></textarea></div>
+    <button class="btn btn-primary">Kaydet</button> <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+</form>

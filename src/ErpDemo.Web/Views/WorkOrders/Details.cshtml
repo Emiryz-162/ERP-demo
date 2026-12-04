@@ -1,0 +1,41 @@
+@model ErpDemo.Web.ViewModels.WorkOrderDetailsViewModel
+@{ ViewData["Title"] = "İş Emri Detayı"; var work = Model.WorkOrder; var shortageCount = Model.Requirements.Count(l => !l.IsSufficient); }
+<h1>@work.WorkOrderNumber</h1>
+<dl class="row">
+    <dt class="col-sm-3">Ürün</dt><dd class="col-sm-9"><a asp-controller="Materials" asp-action="Details" asp-route-id="@work.ProductId">@work.Product.Code — @work.Product.Name</a></dd>
+    <dt class="col-sm-3">Sipariş</dt><dd class="col-sm-9">@if (work.SalesOrder is not null) { <a asp-controller="SalesOrders" asp-action="Details" asp-route-id="@work.SalesOrderId">@work.SalesOrder.OrderNumber</a> } else { <span>Stoka üretim</span> }</dd>
+    <dt class="col-sm-3">Durum</dt><dd class="col-sm-9">@work.Status.GetDisplayName()</dd>
+    <dt class="col-sm-3">Planlanan / Üretilen / Kalan</dt><dd class="col-sm-9">@work.Quantity.ToString("N3") / @work.ProducedQuantity.ToString("N3") / @work.RemainingQuantity.ToString("N3") @work.Product.Unit.GetDisplayName()</dd>
+    <dt class="col-sm-3">Planlanan başlangıç</dt><dd class="col-sm-9">@work.PlannedStartDate.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Oluşturulma</dt><dd class="col-sm-9">@work.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Tamamlanma</dt><dd class="col-sm-9">@(work.CompletedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")</dd>
+</dl>
+<h2 class="h4">Malzeme ihtiyacı</h2>
+<p class="text-muted">Kalan @work.RemainingQuantity.ToString("N3") birim üretimin doğrudan bileşen ihtiyacı.</p>
+@if (Model.Requirements.Count == 0)
+{
+    <div class="alert alert-danger">@Model.RequirementMessage</div>
+}
+else if (work.Status is WorkOrderStatus.Planned or WorkOrderStatus.InProgress)
+{
+    <div class="alert @(shortageCount == 0 ? "alert-success" : "alert-danger")" role="status">
+        @(shortageCount == 0 ? "Stok yeterli, iş emri tamamlanabilir." : $"Stok yetersiz: {shortageCount} kalemde eksik var.")
+    </div>
+}
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Kod</th><th>Malzeme</th><th>Birim</th><th>Birim başına</th><th>Gerekli</th><th>Mevcut stok</th><th>Eksik</th></tr></thead>
+    <tbody>@foreach (var line in Model.Requirements)
+    {
+        <tr class="@(!line.IsSufficient ? "table-danger" : "")"><td>@line.Code</td><td>@line.Name</td><td>@line.Unit.GetDisplayName()</td>
+            <td>@line.QuantityPerUnit.ToString("N3")</td><td>@line.RequiredQuantity.ToString("N3")</td><td>@line.AvailableStock.ToString("N3")</td><td>@line.Shortage.ToString("N3")</td></tr>
+    }</tbody>
+</table></div>
+@if (work.Status is WorkOrderStatus.Planned or WorkOrderStatus.InProgress)
+{
+    <form asp-action="Complete" asp-route-id="@work.Id" method="post" class="d-inline"><button class="btn btn-success" disabled="@(!Model.CanProduce)">Üretimi tamamla</button></form>
+}
+@if (work.Status == WorkOrderStatus.Planned && work.ProducedQuantity == 0)
+{
+    <form asp-action="Cancel" asp-route-id="@work.Id" method="post" class="d-inline"><button class="btn btn-outline-danger">İptal et</button></form>
+}
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>

@@ -10,7 +10,8 @@ internal static class TestDatabase
 {
     public static ErpDbContext Create() => new(
         new DbContextOptionsBuilder<ErpDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning)).Options);
 
     public static T WithTempData<T>(T controller) where T : Controller
     {

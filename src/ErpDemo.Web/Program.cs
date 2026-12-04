@@ -15,6 +15,11 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddDbContext<ErpDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ErpDb")));
 builder.Services.AddScoped<ErpDemo.Web.Services.OrderNumberGenerator>();
+builder.Services.AddScoped<ErpDemo.Web.Services.MaterialRequirementService>();
+builder.Services.AddScoped<ErpDemo.Web.Services.InventoryService>();
+builder.Services.AddScoped<ErpDemo.Web.Services.WorkOrderService>();
+builder.Services.AddScoped<ErpDemo.Web.Services.ProductionService>();
+builder.Services.AddScoped<ErpDemo.Web.Services.SalesOrderService>();
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
     options.SetDefaultCulture("tr-TR")
@@ -35,7 +40,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ErpDbContext>();
     db.Database.Migrate();
-    SeedData.Initialize(db);
+    await SeedData.InitializeAsync(db);
 }
 app.UseRequestLocalization();
 app.UseHttpsRedirection();

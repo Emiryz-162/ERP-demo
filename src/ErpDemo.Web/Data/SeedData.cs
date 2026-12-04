@@ -1,10 +1,15 @@
 using ErpDemo.Web.Models;
+using ErpDemo.Web.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace ErpDemo.Web.Data;
 
 public static class SeedData
 {
     public static void Initialize(ErpDbContext db)
+        => InitializeAsync(db).GetAwaiter().GetResult();
+
+    public static async Task InitializeAsync(ErpDbContext db)
     {
         // Kullanıcının kayıtları varsa örnek veriler tekrar eklenmez.
         if (!db.Materials.Any())
@@ -14,7 +19,7 @@ public static class SeedData
             Create("HM-002", "MDF levha 18mm", MaterialType.RawMaterial, UnitOfMeasure.Piece, 32m, 10m),
             Create("HM-003", "Ahşap vida 4x40", MaterialType.RawMaterial, UnitOfMeasure.Piece, 2500m, 500m),
             Create("HM-004", "Ahşap tutkalı", MaterialType.RawMaterial, UnitOfMeasure.Kilogram, 4.5m, 10m),
-            Create("HM-005", "Vernik", MaterialType.RawMaterial, UnitOfMeasure.Liter, 3m, 5m),
+            Create("HM-005", "Vernik", MaterialType.RawMaterial, UnitOfMeasure.Liter, 8m, 5m),
             Create("HM-006", "Metal ayak bağlantı plakası", MaterialType.RawMaterial, UnitOfMeasure.Piece, 180m, 40m),
             Create("HM-007", "Kumaş döşeme", MaterialType.RawMaterial, UnitOfMeasure.Meter, 65.25m, 20m),
             Create("HM-008", "Sünger 5cm", MaterialType.RawMaterial, UnitOfMeasure.SquareMeter, 18.5m, 8m),
@@ -56,8 +61,6 @@ public static class SeedData
             var customers = db.Customers.OrderBy(c => c.Code).ToList();
             var today = DateTime.Today;
             var codes = new[] { "MM-001", "MM-002", "MM-003", "MM-001", "MM-002", "MM-003" };
-            var statuses = new[] { SalesOrderStatus.Open, SalesOrderStatus.InProduction, SalesOrderStatus.Shipped,
-                SalesOrderStatus.Open, SalesOrderStatus.Open, SalesOrderStatus.InProduction };
             var dueOffsets = new[] { -5, -2, -7, 7, 14, 3 };
             for (var i = 0; i < codes.Length; i++)
             {
@@ -66,10 +69,52 @@ public static class SeedData
                 {
                     OrderNumber = $"SO-{today.Year:D4}-{i + 1:D4}", CustomerId = customers[i % customers.Count].Id,
                     ProductId = product.Id, Quantity = (i + 1) * 4, OrderDate = today.AddDays(-20),
-                    DueDate = today.AddDays(dueOffsets[i]), Status = statuses[i], Notes = "Örnek atölye siparişi"
+                    DueDate = today.AddDays(dueOffsets[i]), Status = SalesOrderStatus.Open, Notes = "Örnek atölye siparişi"
                 });
             }
             db.SaveChanges();
+        }
+
+        var inventory = new InventoryService(db);
+        await inventory.RecordOpeningBalancesAsync(DateTime.Today.AddMonths(-4));
+        if (!await db.WorkOrders.AnyAsync() && materials.ContainsKey("MM-001") &&
+            await db.BillOfMaterials.AnyAsync())
+        {
+            var workOrders = new WorkOrderService(db, new OrderNumberGenerator(db));
+            var production = new ProductionService(db, new MaterialRequirementService(db), inventory);
+            // Geçmiş üretim de gerçek sarf ve giriş hareketleriyle stok defterine yansır.
+            var history = new[] { ("YM-002", 30m, -80), ("YM-001", 3m, -60),
+                ("YM-003", 4m, -40), ("MM-001", 1m, -20) };
+            foreach (var (code, quantity, days) in history)
+            {
+                if (!materials.TryGetValue(code, out var product)) continue;
+                var date = DateTime.Today.AddDays(days);
+                var created = await workOrders.CreateManualAsync(product.Id, quantity, date);
+                if (!created.Success) continue;
+                var work = await db.WorkOrders.FindAsync(created.Id);
+                work!.CreatedAt = date;
+                await db.SaveChangesAsync();
+                await production.ReportProductionAsync(work.Id, quantity, at: date);
+            }
+
+            var orders = await db.SalesOrders.OrderBy(o => o.Id).ToListAsync();
+            // İki sipariş planlanır; üçüncüsü üretildikten sonra servis üzerinden sevk edilir.
+            foreach (var index in new[] { 1, 2, 5 })
+            {
+                if (orders.Count <= index || orders[index].Status != SalesOrderStatus.Open) continue;
+                var order = orders[index];
+                var created = await workOrders.CreateFromSalesOrderAsync(order.Id);
+                if (!created.Success || index != 2) continue;
+                var work = await db.WorkOrders.FindAsync(created.Id);
+                var date = DateTime.Today.AddDays(-12);
+                work!.CreatedAt = date;
+                work.PlannedStartDate = date;
+                await db.SaveChangesAsync();
+                var produced = await production.ReportProductionAsync(work.Id, work.Quantity, at: date);
+                if (produced.Success) await new SalesOrderService(db, inventory).ShipAsync(order.Id, date.AddDays(2));
+            }
+            // Küçük masa emri tamamlanabilir; sandalye siparişinde iskelet eksiği gösterilir.
+            await workOrders.CreateManualAsync(materials["MM-001"].Id, 1, DateTime.Today.AddDays(1));
         }
 
         void AddBom(string code, params (string Code, decimal Quantity)[] components)

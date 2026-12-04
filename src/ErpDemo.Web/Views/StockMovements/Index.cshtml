@@ -1,0 +1,15 @@
+@model ErpDemo.Web.ViewModels.StockMovementIndexViewModel
+@{ ViewData["Title"] = "Stok Hareketleri"; }
+<h1>Stok Hareketleri</h1>
+<a asp-action="Adjustment" class="btn btn-primary mb-3">Stok düzeltme</a>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><label asp-for="MaterialId" class="form-label">Malzeme</label><select asp-for="MaterialId" asp-items="Model.Materials" class="form-select"><option value="">Tümü</option></select></div>
+    <div class="col-md-4"><label asp-for="MovementType" class="form-label">Hareket</label><select asp-for="MovementType" asp-items="Html.GetEnumSelectList<MovementType>()" class="form-select"><option value="">Tümü</option></select></div>
+    <div class="col-md-4"><label asp-for="SourceType" class="form-label">Kaynak</label><select asp-for="SourceType" asp-items="Html.GetEnumSelectList<StockSourceType>()" class="form-select"><option value="">Tümü</option></select></div>
+    <div class="col-md-4"><label asp-for="DateFrom" class="form-label">Başlangıç tarihi</label><input asp-for="DateFrom" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="DateTo" class="form-label">Bitiş tarihi</label><input asp-for="DateTo" class="form-control" /></div>
+    <div class="col-md-4 align-self-end"><button class="btn btn-outline-primary">Filtrele</button> <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a></div>
+</form>
+<p class="text-muted">En yeni 500 hareket gösterilir.</p>
+<partial name="_StockMovementTable" model="Model.Movements" />
+@if (Model.Movements.Count == 0) { <p>Stok hareketi bulunamadı.</p> }

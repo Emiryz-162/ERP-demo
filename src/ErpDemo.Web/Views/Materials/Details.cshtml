@@ -6,4 +6,7 @@
 <partial name="_MaterialDetails" model="Model" />
 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
 <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+<h2 class="h4 mt-4">Son 20 stok hareketi</h2>
+<a asp-controller="StockMovements" asp-action="Index" asp-route-materialId="@Model.Id">Tüm hareketler</a>
+<partial name="_StockMovementTable" model="(IEnumerable<StockMovement>)ViewBag.Movements" />
 

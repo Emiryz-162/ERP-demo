@@ -16,7 +16,7 @@ dotnet test
 dotnet run --project src/ErpDemo.Web --launch-profile https
 ```
 
-Başlangıçta `Database.Migrate()` şemayı oluşturur/günceller. Ardından `SeedData.Initialize(db)`,
+Başlangıçta `Database.Migrate()` şemayı oluşturur/günceller. Ardından `SeedData.InitializeAsync(db)`,
 her tabloyu bağımsız kontrol eder: boşsa 15 malzeme, 6 ürün ağacı, 4 kurgusal müşteri ve
 6 sipariş ekler; mevcut kartları değiştirmez. Örnek malzeme kodları yoksa ilgili reçete ve
 siparişler atlanır. İki siparişin termini bugüne göre geçmiş, biri sevk edilmiş durumdadır.
@@ -29,8 +29,8 @@ Veritabanını önceden oluşturmak zorunlu değildir. LocalDB kurulu ve erişil
 - `ViewModels/`: liste filtreleri, dashboard sayıları ve stok alanını bağlamayan düzenleme modeli.
 - `Controllers/`: async CRUD, kod tekrarı kontrolü ve kullanıcıya anlaşılır hata mesajları.
 - `Views/`: Bootstrap 5 ile Türkçe Razor sayfaları.
-- `Services/`: yıl ve sıra bazında sipariş numarası üreten test edilebilir servis.
-- `Migrations/`: EF aracıyla üretilmiş InitialCreate, AddBomAndSalesOrders ve model snapshot.
+- `Services/`: numara üretimi, malzeme ihtiyacı, iş emri, üretim, stok ve sevkiyat kuralları.
+- `Migrations/`: EF aracıyla üretilmiş InitialCreate, AddBomAndSalesOrders, AddWorkOrdersAndStockMovements ve model snapshot.
 - `tests/ErpDemo.Tests/`: xUnit; EF InMemory ile SQL Server gerektirmeyen davranış testleri.
 
 ## Mülakatta anlatılabilecek ERP kuralları
@@ -40,7 +40,8 @@ mamul ise satışa hazır üründür. Birim miktarın hangi ölçekte takip edil
 
 Açılış stoku yalnızca kart oluşturulurken girilir. Kart düzenlenirken stok sadece gösterilir;
 POST isteğindeki stok değeri bağlanmaz ve mevcut stok güncellenmez. Gerçek ERP'de stok,
-giriş/çıkış hareketlerinden değişir. Stok hareketi modülü sonraki aşamada eklenecektir.
+giriş/çıkış hareketlerinden değişir. Stok değişikliklerinin tamamını `InventoryService` yapar;
+açılış stoğu da aynı kayıt içinde stok defterine eklenir.
 
 Kritik seviye ikmal eşiğidir; mevcut stok bu seviyeye eşit veya daha düşükse kart sarı gösterilir.
 Bu hesaplanan özellik veritabanına yazılmaz. Dashboard aynı karşılaştırmayı SQL sorgusunda kullanır.
@@ -73,13 +74,13 @@ Bu proje ERP süreçlerini öğrenmek için geliştirilmiş bir demodur.
 
 Her mamul veya yarı mamulün tek ürün ağacı olabilir. Bileşen miktarı bir birim ürün içindir;
 aynı bileşen tekrar eklendiğinde miktarı artırılır. Örnek masa ve sandalye reçeteleri yarı
-mamul seviyelerini gösterir. Modül 4 iş emirleri yalnızca doğrudan bileşenleri açacaktır.
+mamul seviyelerini gösterir. İş emirleri yalnızca doğrudan bileşenleri açar.
 
 Sipariş tek mamul içerir; gerçek ERP sistemlerinde sipariş satırları kullanılır. Sipariş
 numarası `SO-2026-0001` biçiminde, kayıt yılının mevcut en büyük sırasından üretilir.
 Numara üretimi ve kayıt SQL Server'da aynı serializable işlem içinde yapılır; unique index
 tekilliği korur. Yalnızca açık siparişler düzenlenebilir ve silinebilir. Durum formdan alınmaz;
-üretim ve sevk geçişleri sonraki modüllerde eklenecektir. Müşteri ve durum filtreleri,
+üretim ve sevk geçişleri servisler tarafından yapılır. Müşteri ve durum filtreleri,
 termini geçen sipariş uyarıları ve dashboard sayaçları kullanılabilir.
 
 ```powershell
@@ -89,4 +90,34 @@ dotnet ef migrations add AddBomAndSalesOrders -p src/ErpDemo.Web
 Yeni testler reçete satırı birleştirmeyi, kendi kendine bileşen yasağını, ilişkili kayıtların
 korunmasını, sipariş numarası üretimini, tarih/miktar kurallarını, açık sipariş kısıtını,
 filtreleri ve mevcut verileri koruyan bağımsız seed akışını doğrular.
+
+## İş emirleri ve stok defteri
+
+Açık siparişten iş emri oluşturulduğunda sipariş Üretimde durumuna geçer. Manuel iş emri
+mamul veya yarı mamul için, dolu bir ürün ağacı varsa oluşturulabilir. İş emri numarası
+`WO-2026-0001` biçimindedir. Henüz üretim yapılmamış planlı emir iptal edilebilir;
+bağlı sipariş yeniden Açık olur. İptal edilmiş emir bağlantıları silme işleminde korunur.
+
+İş emri detayı, kalan miktarın tek seviyeli malzeme ihtiyacını ve eksikleri gösterir.
+Üretimi tamamla düğmesi kalan miktarı bildirir. `ProductionService.ReportProductionAsync`
+kısmi üretim ve MES kaynağını da destekler. Eksik varsa hiçbir stok veya belge değişmez.
+Sarf, ürün girişi ve iş emri güncellemesi tek transaction içinde kaydedilir. Kesirli sarf
+üç basamakla ifade edilemiyorsa veya miktar depolama sınırını aşıyorsa işlem reddedilir.
+
+Üretimdeki sipariş ancak yeterli mamul stoğu varsa sevk edilir; sipariş numarasıyla çıkış
+hareketi oluşur. Stok düzeltmesinde neden zorunludur ve çıkış stok miktarını negatif yapamaz.
+Stok hareketleri malzeme, hareket, kaynak ve tarih aralığıyla süzülür; en yeni 500 kayıt
+gösterilir. Malzeme detayında son 20 hareket bulunur. Stok ve belge durumları EF concurrency
+tokenlarıyla korunur; eşzamanlı değişiklikte kullanıcı sayfayı yenileyerek tekrar dener.
+
+Yeni veritabanında dört ay önceki açılışlar, son üç aya yayılan beş tamamlanmış iş emri,
+servisle kaydedilmiş sevkiyat, malzeme eksiği olan ve tamamlanabilir planlı emirler oluşturulur.
+Seed dolu tabloları yeniden üretmez. Testler tüm kartların stok defteriyle tutarlılığını,
+seed tekrarını, üretim/sevkiyat kurallarını, kısmi üretimi ve büyük miktar sınırını doğrular.
+InMemory testlerinde `InMemoryEventId.TransactionIgnoredWarning` kapatılır; gerçek transaction
+rollback ve SQL Server eşzamanlılık davranışı için LocalDB üzerinde ayrıca entegrasyon testi gerekir.
+
+```powershell
+dotnet ef migrations add AddWorkOrdersAndStockMovements -p src/ErpDemo.Web
+```
 

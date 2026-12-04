@@ -1,5 +1,6 @@
 using ErpDemo.Web.Data;
 using ErpDemo.Web.Models;
+using ErpDemo.Web.Services;
 using ErpDemo.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ErpDemo.Web.Controllers;
 
-public class MaterialsController(ErpDbContext db) : Controller
+public class MaterialsController(ErpDbContext db, InventoryService? inventory = null) : Controller
 {
     private const string DuplicateCodeMessage = "Bu malzeme kodu zaten kullanılıyor.";
 
@@ -30,6 +31,8 @@ public class MaterialsController(ErpDbContext db) : Controller
     public async Task<IActionResult> Details(int id)
     {
         var material = await db.Materials.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
+        ViewBag.Movements = await db.StockMovements.AsNoTracking().Include(m => m.Material).Where(m => m.MaterialId == id)
+            .OrderByDescending(m => m.MovementDate).ThenByDescending(m => m.Id).Take(20).ToListAsync();
         return material is null ? NotFound() : View(material);
     }
 
@@ -46,10 +49,10 @@ public class MaterialsController(ErpDbContext db) : Controller
             ModelState.AddModelError(nameof(Material.Code), DuplicateCodeMessage);
         if (!ModelState.IsValid) return View(material);
 
-        db.Materials.Add(material);
         try
         {
-            await db.SaveChangesAsync();
+            var result = await (inventory ?? new InventoryService(db)).CreateMaterialAsync(material);
+            if (!result.Success) { ModelState.AddModelError(string.Empty, result.Message); return View(material); }
             TempData["Success"] = "Malzeme başarıyla oluşturuldu.";
             return RedirectToAction(nameof(Index));
         }
@@ -132,7 +135,9 @@ public class MaterialsController(ErpDbContext db) : Controller
         if (material is null) return NotFound();
         if (await db.BillOfMaterials.AnyAsync(b => b.ProductId == id) ||
             await db.BomLines.AnyAsync(l => l.ComponentId == id) ||
-            await db.SalesOrders.AnyAsync(o => o.ProductId == id))
+            await db.SalesOrders.AnyAsync(o => o.ProductId == id) ||
+            await db.WorkOrders.AnyAsync(w => w.ProductId == id) ||
+            await db.StockMovements.AnyAsync(m => m.MaterialId == id))
         {
             TempData["Error"] = "Bu malzeme başka kayıtlarda kullanıldığı için silinemez.";
             return RedirectToAction(nameof(Index));

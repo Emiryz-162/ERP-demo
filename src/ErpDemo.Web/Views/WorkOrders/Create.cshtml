@@ -1,0 +1,11 @@
+@model ErpDemo.Web.ViewModels.WorkOrderCreateViewModel
+@{ ViewData["Title"] = "Yeni İş Emri"; }
+<h1>Yeni İş Emri</h1>
+<p class="text-muted">Siparişe bağlı olmadan mamul veya yarı mamul için stoka üretim planlayabilirsiniz.</p>
+<form asp-action="Create" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="ProductId" class="form-label"></label><select asp-for="ProductId" asp-items="Model.Products" class="form-select"><option value="">Ürün seçiniz</option></select></div>
+    <div class="mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" type="text" inputmode="decimal" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="PlannedStartDate" class="form-label"></label><input asp-for="PlannedStartDate" class="form-control" /></div>
+    <button class="btn btn-primary">Oluştur</button> <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+</form>

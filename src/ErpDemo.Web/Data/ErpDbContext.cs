@@ -10,6 +10,8 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options) : DbContext(op
     public DbSet<BomLine> BomLines => Set<BomLine>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+    public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,7 +20,7 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options) : DbContext(op
         material.Property(m => m.Type).HasConversion<string>().HasMaxLength(30);
         material.Property(m => m.Unit).HasConversion<string>().HasMaxLength(30);
         // Kesirli miktarlar üç ondalık basamakla saklanır.
-        material.Property(m => m.StockQuantity).HasPrecision(18, 3);
+        material.Property(m => m.StockQuantity).HasPrecision(18, 3).IsConcurrencyToken();
         material.Property(m => m.CriticalStockLevel).HasPrecision(18, 3);
 
         var bom = modelBuilder.Entity<BillOfMaterial>();
@@ -46,6 +48,28 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options) : DbContext(op
             t.HasCheckConstraint("CK_SalesOrders_Quantity", "[Quantity] > 0");
             t.HasCheckConstraint("CK_SalesOrders_Dates", "[DueDate] >= [OrderDate]");
         });
+
+        var work = modelBuilder.Entity<WorkOrder>();
+        work.HasIndex(w => w.WorkOrderNumber).IsUnique();
+        work.HasOne(w => w.Product).WithMany().HasForeignKey(w => w.ProductId).OnDelete(DeleteBehavior.Restrict);
+        work.HasOne(w => w.SalesOrder).WithMany(o => o.WorkOrders).HasForeignKey(w => w.SalesOrderId).OnDelete(DeleteBehavior.Restrict);
+        work.Property(w => w.Quantity).HasPrecision(18, 3);
+        work.Property(w => w.ProducedQuantity).HasPrecision(18, 3).IsConcurrencyToken();
+        work.Property(w => w.Status).HasConversion<string>().HasMaxLength(30).IsConcurrencyToken();
+        work.Property(w => w.PlannedStartDate).HasColumnType("date");
+        work.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_WorkOrders_Quantity", "[Quantity] > 0 AND [ProducedQuantity] >= 0 AND [ProducedQuantity] <= [Quantity]");
+        });
+
+        var movement = modelBuilder.Entity<StockMovement>();
+        movement.HasOne(m => m.Material).WithMany().HasForeignKey(m => m.MaterialId).OnDelete(DeleteBehavior.Restrict);
+        movement.HasIndex(m => new { m.MaterialId, m.MovementDate });
+        movement.Property(m => m.Quantity).HasPrecision(18, 3);
+        movement.Property(m => m.BalanceAfter).HasPrecision(18, 3);
+        movement.Property(m => m.MovementType).HasConversion<string>().HasMaxLength(30);
+        movement.Property(m => m.SourceType).HasConversion<string>().HasMaxLength(30);
+        movement.ToTable(t => t.HasCheckConstraint("CK_StockMovements_Quantity", "[Quantity] > 0 AND [BalanceAfter] >= 0"));
     }
 }
 

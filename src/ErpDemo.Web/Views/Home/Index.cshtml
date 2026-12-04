@@ -10,6 +10,9 @@
     <a class="btn btn-primary" asp-controller="Materials" asp-action="Index">Malzemeleri görüntüle</a>
 </div>
 <div class="row g-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h2 class="h5">Planlı iş emirleri</h2><p class="display-6">@Model.PlannedWorkOrderCount</p><a asp-controller="WorkOrders" asp-action="Index" asp-route-status="Planned">İş emirlerini görüntüle</a></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h2 class="h5">Üretimdeki iş emirleri</h2><p class="display-6">@Model.InProgressWorkOrderCount</p><a asp-controller="WorkOrders" asp-action="Index" asp-route-status="InProgress">Üretimi görüntüle</a></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h2 class="h5">Bugünkü stok hareketleri</h2><p class="display-6">@Model.TodayMovementCount</p><a asp-controller="StockMovements" asp-action="Index" asp-route-dateFrom="@DateTime.Today.ToString("yyyy-MM-dd")" asp-route-dateTo="@DateTime.Today.ToString("yyyy-MM-dd")">Hareketleri görüntüle</a></div></div></div>
     <div class="col-md-6"><div class="card h-100"><div class="card-body">
         <h2 class="h5">Açık siparişler</h2><p class="display-6">@Model.OpenOrderCount.ToString("N0")</p>
         <a asp-controller="SalesOrders" asp-action="Index" asp-route-status="Open">Siparişleri görüntüle</a>

@@ -163,7 +163,8 @@ public class MaterialsControllerTests
     public async Task FailedDeleteShowsFriendlyTurkishMessage()
     {
         var options = new DbContextOptionsBuilder<ErpDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning)).Options;
         await using var db = new RejectingSaveContext(options);
         SeedData.Initialize(db);
         db.RejectSave = true;

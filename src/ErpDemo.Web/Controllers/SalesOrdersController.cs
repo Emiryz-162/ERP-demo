@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ErpDemo.Web.Controllers;
 
-public class SalesOrdersController(ErpDbContext db, OrderNumberGenerator numberGenerator) : Controller
+public class SalesOrdersController(ErpDbContext db, OrderNumberGenerator numberGenerator,
+    WorkOrderService? workOrders = null, SalesOrderService? salesOrders = null) : Controller
 {
     public async Task<IActionResult> Index(SalesOrderStatus? status, int? customerId)
     {
@@ -56,6 +57,23 @@ public class SalesOrdersController(ErpDbContext db, OrderNumberGenerator numberG
     {
         var order = await Load(id);
         return order is null ? NotFound() : View(order);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateWorkOrder(int id)
+    {
+        var result = await (workOrders ?? new WorkOrderService(db, numberGenerator)).CreateFromSalesOrderAsync(id);
+        TempData[result.Success ? "Success" : "Error"] = result.Message;
+        return result.Success ? RedirectToAction("Details", "WorkOrders", new { id = result.Id })
+            : RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Ship(int id)
+    {
+        var result = await (salesOrders ?? new SalesOrderService(db, new InventoryService(db))).ShipAsync(id);
+        TempData[result.Success ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     public async Task<IActionResult> Edit(int id)
@@ -123,7 +141,7 @@ public class SalesOrdersController(ErpDbContext db, OrderNumberGenerator numberG
     }
 
     private Task<SalesOrder?> Load(int id) => db.SalesOrders.AsNoTracking()
-        .Include(o => o.Customer).Include(o => o.Product).SingleOrDefaultAsync(o => o.Id == id);
+        .Include(o => o.Customer).Include(o => o.Product).Include(o => o.WorkOrders).SingleOrDefaultAsync(o => o.Id == id);
 
     private async Task ValidateOrder(SalesOrderFormViewModel model)
     {

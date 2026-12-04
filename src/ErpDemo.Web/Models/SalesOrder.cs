@@ -29,6 +29,7 @@ public class SalesOrder : IValidatableObject
     [Display(Name = "Notlar")]
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public ICollection<WorkOrder> WorkOrders { get; set; } = new List<WorkOrder>();
     [NotMapped]
     public bool IsOverdue => Status != SalesOrderStatus.Shipped && DueDate.Date < DateTime.Today;
 
