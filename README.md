@@ -1,151 +1,222 @@
 # ERP-demo
 
-.NET 8 MVC ve EF Core ile hazırlanmış, mobilya atölyesini örnek alan küçük üretim ERP demosu.
-Arayüz ve doğrulama mesajları Türkçedir.
+ASP.NET Core + SQL Server ile üretim, stok ve sipariş yönetimi demo ERP'si
 
-## Çalıştırma
+> **Not:** Bu proje ERP süreçlerini öğrenmek için geliştirilmiş bir demodur.
 
-Gereksinimler: .NET 8 SDK ve Windows üzerinde SQL Server Express LocalDB.
-`appsettings.json` içindeki `ErpDb`, Windows kimlik doğrulaması kullanır; parola içermez.
+## Projenin amacı
+
+Bir mobilya atölyesinde müşteri siparişinin iş emrine, reçetedeki bileşenlerin üretim sarfına ve mamulün sevkiyata dönüşmesini gösterir. ERP'ye yeni başlayan geliştiricinin süreci çalıştırarak öğrenmesi ve mülakatta iş kurallarıyla birlikte anlatması amaçlanır. Ticari bir ERP'nin tüm kapsamını içermez.
+
+## Ekran görüntüleri
+
+| | |
+|---|---|
+| ![Ana sayfa / gösterge paneli](docs/img/01-anasayfa.png)<br>Ana sayfa / gösterge paneli | ![Malzeme kartları](docs/img/02-malzemeler.png)<br>Malzeme kartları |
+| ![Ürün ağacı](docs/img/03-urun-agaci.png)<br>Ürün ağacı | ![Müşteri siparişleri](docs/img/04-siparisler.png)<br>Müşteri siparişleri |
+| ![İş emri – malzeme ihtiyacı ve eksikler](docs/img/05-is-emri-eksik.png)<br>İş emri – malzeme ihtiyacı ve eksikler | ![Stok hareketleri](docs/img/06-stok-hareketleri.png)<br>Stok hareketleri |
+| ![Kritik stok raporu](docs/img/07-rapor-kritik-stok.png)<br>Kritik stok raporu | ![EDI içe aktarma sonucu](docs/img/08-edi-ice-aktarma.png)<br>EDI içe aktarma sonucu |
+| ![MES API – Swagger](docs/img/09-swagger.png)<br>MES API – Swagger | |
+
+## Özellikler / modüller
+
+Son sütun, kavramları tanımak için süreç benzetmesidir; demo SAP/Logo/Netsis ile doğrudan entegre değildir.
+
+| Modül | Ne yapar | Gerçek ERP'deki karşılığı |
+|---|---|---|
+| 1. Malzeme kartları | Hammadde/yarı mamul/mamul, birim, açılış ve kritik stok; kod/ad araması | SAP MM Material Master (`MM01`); Logo/Netsis malzeme veya stok kartı |
+| 2. Ürün ağacı | Birim ürünün bileşenlerini ve miktarlarını tanımlar | SAP PP BOM (`CS01`); Logo/Netsis ürün reçetesi |
+| 3. Müşteri ve sipariş | Müşteri kartı, tek mamullü satış siparişi, termin ve sevkiyat | SAP SD Sales Order (`VA01`); Logo/Netsis satış siparişi ve sevk süreci |
+| 4. İş emri / ihtiyaç | Siparişten veya stoka iş emri; doğrudan bileşen ihtiyacı ve eksik kontrolü | SAP PP Production Order (`CO01`) ve MRP'nin basit ihtiyaç hesabı; Logo/Netsis iş emri |
+| 5. Üretim ve stok hareketleri | Bileşen sarfı, ürün girişi, sevkiyat çıkışı, gerekçeli düzeltme ve bakiye | SAP MM Goods Movement (`MIGO`), 261 sarf / 101 üretim girişi / 601 teslimat çıkışı; Logo/Netsis stok fişleri |
+| 6. Raporlar | Kritik stok, geciken sipariş, aylık üretim ve CSV indirme | SAP stok/termin/üretim raporları; Logo/Netsis stok ve sipariş analizleri |
+| 7. EDI ve MES | CSV/XML sipariş aktarımı; REST ile kısmi/tam üretim bildirimi | EDI'de EDIFACT `ORDERS` / SAP IDoc yaklaşımı; MES'te ISA-95 seviye 3 ve üretim geri bildirimi (`CO11N`) |
+
+Demodaki hareketler SAP hareket kodlarını saklamaz; 261/101/601 iş anlamını karşılaştırmak içindir. SAP'de 601 genellikle SD teslimat sürecinde oluşur. CSV/XML özel demo formatıdır, EDIFACT/IDoc ayrıştırıcısı değildir. MES bağlantısı da tam bir MES uygulaması değildir. Kavramsal başvuru: [SAP stok hareketleri](https://help.sap.com/doc/dfc475a45f9945ada685357999a7ee30/4.4/en-US/SAPIM44_Configuration.pdf), [SAP EDI mesajları](https://help.sap.com/saphelp_ewm900/helpdata/en/35/26b59aafab52b9e10000009b38f974/content.htm), [ISA-95 katmanları](https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard).
+
+## Veri modeli
+
+Malzeme hem satılan/üretilen ürün hem reçete bileşeni olabilir. İş emri siparişe bağlı veya bağımsızdır. Aşağıdaki diyagram teknik dokümanla aynıdır; ayrıntılı sütun türleri ve kısıtlar orada açıklanır.
+
+```mermaid
+erDiagram
+    Material ||--o| BillOfMaterial : "ürünün ağacı"
+    BillOfMaterial ||--o{ BomLine : "bileşen satırları"
+    Material ||--o{ BomLine : "bileşen"
+    Customer ||--o{ SalesOrder : "sipariş verir"
+    Material ||--o{ SalesOrder : "satılan mamul"
+    SalesOrder o|--o{ WorkOrder : "üretime dönüşür"
+    Material ||--o{ WorkOrder : "üretilen ürün"
+    Material ||--o{ StockMovement : "stok hareketleri"
+    Material {
+        int Id PK
+        string Code UK
+        string Name
+        string Type
+        string Unit
+        decimal StockQuantity
+        decimal CriticalStockLevel
+    }
+    BillOfMaterial {
+        int Id PK
+        int ProductId FK,UK
+        string Description
+        datetime CreatedAt
+    }
+    BomLine {
+        int Id PK
+        int BillOfMaterialId FK
+        int ComponentId FK
+        decimal Quantity
+    }
+    Customer {
+        int Id PK
+        string Code UK
+        string Name
+        string City
+    }
+    SalesOrder {
+        int Id PK
+        string OrderNumber UK
+        int CustomerId FK
+        int ProductId FK
+        decimal Quantity
+        datetime OrderDate
+        datetime DueDate
+        string Status
+        string Notes
+        datetime CreatedAt
+    }
+    WorkOrder {
+        int Id PK
+        string WorkOrderNumber UK
+        int SalesOrderId FK
+        int ProductId FK
+        decimal Quantity
+        decimal ProducedQuantity
+        string Status
+        datetime PlannedStartDate
+        datetime CreatedAt
+        datetime CompletedAt
+    }
+    StockMovement {
+        int Id PK
+        int MaterialId FK
+        string MovementType
+        decimal Quantity
+        datetime MovementDate
+        string SourceType
+        string SourceDocumentNo
+        string Description
+        decimal BalanceAfter
+    }
+```
+
+## Teknolojiler
+
+- .NET 8 / ASP.NET Core MVC, Razor Views, C#
+- Entity Framework Core 8.0.22, SQL Server Express LocalDB, migrations
+- SQL view ve saklı yordam; transaction ve iyimser eşzamanlılık kontrolü
+- Bootstrap, jQuery ve Türkçe yerelleştirme
+- REST JSON API, Swagger / OpenAPI (Swashbuckle)
+- xUnit ve EF Core InMemory test altyapısı
+
+## Kurulum ve çalıştırma
+
+**Gereksinimler:** Windows, .NET 8 SDK ve SQL Server Express LocalDB (`MSSQLLocalDB`). Bağlantı `appsettings.json` içindeki `ErpDb` anahtarıyla Windows kimliğini kullanır; parola gerektirmez.
+
+1. Depoyu klonlayıp kök dizine geçin:
+
+   ```powershell
+   git clone https://github.com/Emiryz-162/ERP-demo.git
+   cd ERP-demo
+   ```
+
+2. Yerel EF aracını yükleyip uygulamayı başlatın:
+
+   ```powershell
+   dotnet tool restore
+   dotnet run --project src/ErpDemo.Web
+   ```
+
+   İlk çalıştırmada `Database.Migrate()` şemayı ve SQL rapor nesnelerini oluşturur; `SeedData` boş ilgili tablolara örnek kayıtları ekler. Ayrıca elle veritabanı oluşturmanız gerekmez. Temiz seed: 15 malzeme, 4 müşteri, 6 ürün ağacı, 6 sipariş, 8 iş emri ve üretim/sevkiyat geçmişi. Yeniden başlatma mevcut verileri sıfırlamaz.
+
+3. Ana sayfayı `http://localhost:5047/`, API arayüzünü `http://localhost:5047/swagger` adresinde açın. HTTPS için `dotnet run --project src/ErpDemo.Web --launch-profile https` kullanın; adres `https://localhost:7012/` olur. Gerekirse geliştirme sertifikasına `dotnet dev-certs https --trust` ile güvenin.
+
+**Veritabanını sıfırlama:** Uygulamayı durdurun. Aşağıdaki işlem `ErpDemo` veritabanındaki tüm verileri siler; sonraki açılış temiz seed oluşturur.
 
 ```powershell
-dotnet restore
-dotnet tool restore
-dotnet build
+dotnet ef database drop -p src/ErpDemo.Web
+dotnet run --project src/ErpDemo.Web
+```
+
+**Testleri çalıştırma:**
+
+```powershell
 dotnet test
-dotnet run --project src/ErpDemo.Web --launch-profile https
 ```
 
-Başlangıçta `Database.Migrate()` şemayı oluşturur/günceller. Ardından `SeedData.InitializeAsync(db)`,
-her tabloyu bağımsız kontrol eder: boşsa 15 malzeme, 6 ürün ağacı, 4 kurgusal müşteri ve
-6 sipariş ekler; mevcut kartları değiştirmez. Örnek malzeme kodları yoksa ilgili reçete ve
-siparişler atlanır. İki siparişin termini bugüne göre geçmiş, biri sevk edilmiş durumdadır.
-Veritabanını önceden oluşturmak zorunlu değildir. LocalDB kurulu ve erişilebilir olmalıdır.
+**Aktarım örnekleri:** [CSV](src/ErpDemo.Web/wwwroot/samples/siparisler-ornek.csv) ve [XML](src/ErpDemo.Web/wwwroot/samples/siparisler-ornek.xml) dosyaları Entegrasyon ekranından da indirilebilir. Her dosyada üç geçerli ve üç bilerek hatalı kayıt vardır; terminler bugünden önceyse ilgili satırlar da reddedilir. 2027 tarihli örnekleri daha sonra kullanırken terminleri güncelleyin. API çağrı şablonları [ErpDemo.Web.http](src/ErpDemo.Web/ErpDemo.Web.http) dosyasındadır.
 
-## Kodun yapısı
+## Örnek senaryo: 5 dakikada demo
 
-- `Models/`: malzeme kartı, tür ve ölçü birimi enumları, Türkçe enum adlarını okuyan yardımcı.
-- `Data/`: EF Core bağlamı, benzersiz kod indeksi, decimal(18,3) miktarlar ve örnek veriler.
-- `ViewModels/`: liste filtreleri, dashboard sayıları ve stok alanını bağlamayan düzenleme modeli.
-- `Controllers/`: async CRUD, kod tekrarı kontrolü ve kullanıcıya anlaşılır hata mesajları.
-- `Views/`: Bootstrap 5 ile Türkçe Razor sayfaları.
-- `Services/`: numara üretimi, malzeme ihtiyacı, iş emri, üretim, stok ve sevkiyat kuralları.
-- `Migrations/`: EF aracıyla üretilmiş InitialCreate, AddBomAndSalesOrders, AddWorkOrdersAndStockMovements ve model snapshot.
-- `tests/ErpDemo.Tests/`: xUnit; EF InMemory ile SQL Server gerektirmeyen davranış testleri.
+Aşağıdaki sıra **2026 yılında oluşturulmuş temiz seed** içindir; başka yılda `SO`/`WO` numaralarındaki yılı değiştirin. Önceden yapılan işlemler stok ve durumları değiştirebilir.
 
-## Mülakatta anlatılabilecek ERP kuralları
+1. **Ana veriyi tanıyın.** Malzemeler'de `MM-001` yemek masasını, Ürün Ağaçları'nda reçetesini açın. Bir masa 1 tabla, 4 ayak, 16 vida, 4 bağlantı plakası, 0,2 kg tutkal ve 0,5 litre vernik kullanır. Tabla/ayağın kendi reçetesi vardır; ihtiyaç hesabı bunları otomatik açmaz.
+2. **Eksik kontrolünü gösterin.** İş Emirleri'nde `WO-2026-0007` emrini açın: 24 sehpa için ayak ve vernik eksiği vardır. `WO-2026-0005` ise planlı 8 sandalye içindir; 6 iskelet bulunduğundan 2 iskelet eksiktir. Bu emirler kalan miktarın tamamı için tamamlanamaz.
+3. **Ekrandan üretimi tamamlayın.** Yeni iş emri açıp `MM-001`, miktar **1**, başlangıç bugün seçin. Yeni emrin detayında **Üretimi tamamla** düğmesine basın. Sarf çıkışları, masa girişi ve Tamamlandı durumunu inceleyin. Böylece seed'deki `WO-2026-0008` MES denemesi için planlı kalır; iki adet tek masalık üretime yetecek bileşen vardır.
+4. **Sipariş sevk edin.** Siparişler'de `SO-2026-0002` (8 sandalye, Üretimde) detayından **Sevk et** seçin. Mamul sandalye stoğu 16'dan 8'e iner; sipariş Sevk edildi olur. Servis mamul stoğu ve sipariş durumunu kontrol eder; bağlı iş emrinin tamamlanmasını ayrıca aramaz.
+5. **EDI aktarın.** Entegrasyon'da örnek CSV'yi yükleyin. Terminler geçerliyse 6 kaydın 3'ü sipariş olur; diğer 3 kaydın ham verisini ve hatalarını gösterin. Tekrar yükleme yeni siparişler oluşturur; mükerrer kontrolü yoktur.
+6. **MES üretimi bildirin.** Swagger'da `POST /api/uretim-bildirimi` için aşağıdaki gövdeyi gönderin. `WO-2026-0008` seed'de 1 masa için planlıdır; üçüncü adımda farklı emir kullanıldığı için bu çağrı başarılı olur.
 
-Malzeme kartı stok kaleminin kimliğidir: hammadde satın alınır, yarı mamul üretimin ara çıktısıdır,
-mamul ise satışa hazır üründür. Birim miktarın hangi ölçekte takip edildiğini belirler.
+   ```json
+   {
+     "isEmriNo": "WO-2026-0008",
+     "miktar": 1,
+     "istasyon": "Montaj-01"
+   }
+   ```
 
-Açılış stoku yalnızca kart oluşturulurken girilir. Kart düzenlenirken stok sadece gösterilir;
-POST isteğindeki stok değeri bağlanmaz ve mevcut stok güncellenmez. Gerçek ERP'de stok,
-giriş/çıkış hareketlerinden değişir. Stok değişikliklerinin tamamını `InventoryService` yapar;
-açılış stoğu da aynı kayıt içinde stok defterine eklenir.
+   `200` yanıtında `uretilenToplam: 1`, `kalan: 0`, `durum: "Tamamlandı"` görünür. `GET /api/is-emirleri/WO-2026-0008` ile kontrol edin. Aynı tamamlanmış emre tekrar POST `409` döndürür. `.http` dosyasının varsayılan `WO-2026-0001` emri tamamlanmıştır; başarılı denemede yukarıdaki numarayı kullanın.
 
-Kritik seviye ikmal eşiğidir; mevcut stok bu seviyeye eşit veya daha düşükse kart sarı gösterilir.
-Bu hesaplanan özellik veritabanına yazılmaz. Dashboard aynı karşılaştırmayı SQL sorgusunda kullanır.
+7. **Sonucu raporlayın.** Stok Hareketleri'nde sarf, üretim girişi, MES girişi ve sevkiyat kaynaklarını filtreleyin. Kritik Stok, Geciken Siparişler ve Aylık Üretim raporlarını açıp CSV indirin. MES çağrısında zaman verilmediğinden üretim bugünün ayına yazılır.
 
-Kod tekildir. Formda ön kontrol anlaşılır mesaj verir; veritabanındaki unique index,
-eşzamanlı isteklerde de tekilliği korur. SQL Server 2601/2627 hataları Türkçe model hatasına çevrilir.
-Silme işleminde ilişkili kayıt hataları kullanıcıya bildirilir. POST işlemleri antiforgery korumalıdır.
+## Proje yapısı ve belgeler
 
-Miktarlar kayan nokta hatalarını önlemek için decimal ve üç ondalık basamakla saklanır.
-Enumlar okunabilir string değerler olarak tutulur; Türkçe Display adları arayüzde kullanılır.
-tr-TR kültüründe ondalık girişinde virgül kullanılır; istemci doğrulaması da buna uygundur.
-
-## Migration ve doğrulama
-
-İlk migration şu komutla üretilmiştir:
-
-```powershell
-dotnet ef migrations add InitialCreate -p src/ErpDemo.Web
+```text
+ERP-demo.sln
+src/ErpDemo.Web/
+├── Api/                 # MES uç noktaları
+├── Controllers/         # MVC ekran işlemleri
+├── Data/                # EF bağlamı ve örnek veriler
+├── Migrations/          # Şema ve SQL rapor nesneleri
+├── Models/              # Varlıklar, enum'lar, rapor sonuçları
+├── Services/            # İş kuralları
+├── ViewModels/          # Ekran modelleri
+├── Views/               # Razor görünümleri
+└── wwwroot/samples/     # CSV/XML örnekleri
+tests/ErpDemo.Tests/      # xUnit testleri
+docs/                    # Dokümanlar ve görüntüler
 ```
 
-Sonraki şema değişikliklerinde farklı bir migration adı kullanınız.
-Testler seed tekrarını, kritik stok sınırını, filtreleri, stok korumasını, kod tekrarını,
-silme hata mesajını ve dashboard sayılarını doğrular. SQL Server model eşlemeleri bağlantı
-açılmadan kontrol edilir. InMemory, SQL Server unique index ve foreign key davranışını
-uygulamaz; gerçek SQL Server eşzamanlılık/ilişki davranışları bu testlerin kapsamı dışındadır.
+- [Fonksiyonel doküman](docs/fonksiyonel-dokuman.md): ekranlar, iş akışı, kurallar, EDI/MES senaryoları, kavram sözlüğü ve demo sınırları.
+- [Teknik doküman](docs/teknik-dokuman.md): mimari, tüm sütunlar/ilişkiler, SQL nesneleri, migrations, API örnekleri ve test kapsamı.
 
-Bu proje ERP süreçlerini öğrenmek için geliştirilmiş bir demodur.
+## Testler
 
-## Ürün ağaçları ve siparişler
+xUnit testleri malzeme doğrulama ve stok korumasını, BOM/sipariş kurallarını, ihtiyaç ve eksik hesabını, kısmi/tam üretimi, iptali, sevkiyatı, stok defteri tutarlılığını, seed'in tekrar çalışmasını, CSV/XML kısmi aktarımı ve MES başarı/hata sonuçlarını kapsar. Rapor eşlemeleri ve CSV çıktısı da kontrol edilir.
 
-Her mamul veya yarı mamulün tek ürün ağacı olabilir. Bileşen miktarı bir birim ürün içindir;
-aynı bileşen tekrar eklendiğinde miktarı artırılır. Örnek masa ve sandalye reçeteleri yarı
-mamul seviyelerini gösterir. İş emirleri yalnızca doğrudan bileşenleri açar.
+Testler EF InMemory kullanır; SQL Server model metadata'sını inceleyen kontroller de vardır. Gerçek SQL view/yordam çalışması, transaction rollback ve HTTP hattı uçtan uca test edilmez. `dotnet test` LocalDB gerektirmez; bu sınırlar teknik dokümanda açıklanır.
 
-Sipariş tek mamul içerir; gerçek ERP sistemlerinde sipariş satırları kullanılır. Sipariş
-numarası `SO-2026-0001` biçiminde, kayıt yılının mevcut en büyük sırasından üretilir.
-Numara üretimi ve kayıt SQL Server'da aynı serializable işlem içinde yapılır; unique index
-tekilliği korur. Yalnızca açık siparişler düzenlenebilir ve silinebilir. Durum formdan alınmaz;
-üretim ve sevk geçişleri servisler tarafından yapılır. Müşteri ve durum filtreleri,
-termini geçen sipariş uyarıları ve dashboard sayaçları kullanılabilir.
+## Geliştirme notu
 
-```powershell
-dotnet ef migrations add AddBomAndSalesOrders -p src/ErpDemo.Web
-```
+Proje yapay zekâ destekli kodlamayla geliştirildi; Claude Code planlama, inceleme ve test süreçlerinde, Codex kod yazımında kullanıldı.
 
-Yeni testler reçete satırı birleştirmeyi, kendi kendine bileşen yasağını, ilişkili kayıtların
-korunmasını, sipariş numarası üretimini, tarih/miktar kurallarını, açık sipariş kısıtını,
-filtreleri ve mevcut verileri koruyan bağımsız seed akışını doğrular.
+## Yol haritası / Planlanan geliştirmeler
 
-## İş emirleri ve stok defteri
-
-Açık siparişten iş emri oluşturulduğunda sipariş Üretimde durumuna geçer. Manuel iş emri
-mamul veya yarı mamul için, dolu bir ürün ağacı varsa oluşturulabilir. İş emri numarası
-`WO-2026-0001` biçimindedir. Henüz üretim yapılmamış planlı emir iptal edilebilir;
-bağlı sipariş yeniden Açık olur. İptal edilmiş emir bağlantıları silme işleminde korunur.
-
-İş emri detayı, kalan miktarın tek seviyeli malzeme ihtiyacını ve eksikleri gösterir.
-Üretimi tamamla düğmesi kalan miktarı bildirir. `ProductionService.ReportProductionAsync`
-kısmi üretim ve MES kaynağını da destekler. Eksik varsa hiçbir stok veya belge değişmez.
-Sarf, ürün girişi ve iş emri güncellemesi tek transaction içinde kaydedilir. Kesirli sarf
-üç basamakla ifade edilemiyorsa veya miktar depolama sınırını aşıyorsa işlem reddedilir.
-
-Üretimdeki sipariş ancak yeterli mamul stoğu varsa sevk edilir; sipariş numarasıyla çıkış
-hareketi oluşur. Stok düzeltmesinde neden zorunludur ve çıkış stok miktarını negatif yapamaz.
-Stok hareketleri malzeme, hareket, kaynak ve tarih aralığıyla süzülür; en yeni 500 kayıt
-gösterilir. Malzeme detayında son 20 hareket bulunur. Stok ve belge durumları EF concurrency
-tokenlarıyla korunur; eşzamanlı değişiklikte kullanıcı sayfayı yenileyerek tekrar dener.
-
-Yeni veritabanında dört ay önceki açılışlar, son üç aya yayılan beş tamamlanmış iş emri,
-servisle kaydedilmiş sevkiyat, malzeme eksiği olan ve tamamlanabilir planlı emirler oluşturulur.
-Seed dolu tabloları yeniden üretmez. Testler tüm kartların stok defteriyle tutarlılığını,
-seed tekrarını, üretim/sevkiyat kurallarını, kısmi üretimi ve büyük miktar sınırını doğrular.
-InMemory testlerinde `InMemoryEventId.TransactionIgnoredWarning` kapatılır; gerçek transaction
-rollback ve SQL Server eşzamanlılık davranışı için LocalDB üzerinde ayrıca entegrasyon testi gerekir.
-
-```powershell
-dotnet ef migrations add AddWorkOrdersAndStockMovements -p src/ErpDemo.Web
-```
-
-
-## Modül 6–7: Raporlar ve entegrasyon
-
-`/Reports` altında kritik stok, geciken siparişler ve yıl seçmeli aylık üretim raporları
-bulunur. `AddReportViews` migration'ı `dbo.vw_CriticalStock`,
-`dbo.vw_OverdueSalesOrders` ve `dbo.sp_MonthlyProductionSummary` SQL nesnelerini oluşturur;
-Down metodu üçünü de kaldırır. Rapor tipleri keyless olup tablo oluşturmaz.
-CSV indirmeleri UTF-8 BOM, noktalı virgül ve Türkçe sayı biçimi kullanır.
-Farklı birimler ayrı toplanır; aylık farklı iş emri sayıları yıllık olarak toplanmaz.
-
-`/Integration` sayfasına en fazla 1 MB UTF-8 CSV/XML yüklenebilir. CSV başlık satırı
-`MusteriKodu;UrunKodu;Miktar;TerminTarihi;Not`, termin biçimi `yyyy-MM-dd` olmalıdır.
-Miktar hem virgül hem nokta kabul eder. Geçerli kayıtlar tek SaveChanges ile kaydedilir;
-hatalı kayıtlar satır/kayıt numarası ve tüm hatalarıyla gösterilir. XML bozuksa hiçbir
-kayıt aktarılmaz. CSV satır numarası başlığı da sayar; XML numarası 1'den başlayan kayıt sırasıdır.
-`wwwroot/samples/` örnekleri üç geçerli ve üç bilerek hatalı kayıt içerir (2027 terminleri).
-
-MES uçları:
-- `POST /api/uretim-bildirimi`: `isEmriNo`, `miktar`, isteğe bağlı `istasyon`, `bildirimZamani`.
-- `GET /api/is-emirleri/{isEmriNo}`: güncel üretilen/kalan miktar ve durum.
-- 400: alan doğrulaması, 404: bulunamayan iş emri, 409: iş kuralı veya stok yetersizliği.
-  409 gövdesindeki `shortages` dizisi eksik bileşen açıklamalarını taşır.
-- `/swagger`: tüm ortamlarda açık Türkçe API dokümanı. `ErpDemo.Web.http` örnek istekleri içerir.
-
-MES bildirimi mevcut ProductionService üzerinden sarf ve mamul girişini aynı işlemde
-kaydeder; giriş kaynağı MesReport, açıklaması istasyon bilgisidir. Demo API kimlik
-doğrulaması içermez. InMemory testleri import, CSV kaçışları, API durum kodları ve
-stok güncellemelerini doğrular; SQL view/yordam çalışması için LocalDB gerekir.
+- Kimlik doğrulama ve kullanıcı rolleri
+- Çok seviyeli MRP
+- Satın alma siparişleri
+- Maliyetlendirme
+- Lot/seri takibi
+- MES API anahtarı
