@@ -5,13 +5,13 @@
     <dt class="col-sm-3">Ürün</dt><dd class="col-sm-9"><a asp-controller="Materials" asp-action="Details" asp-route-id="@work.ProductId">@work.Product.Code — @work.Product.Name</a></dd>
     <dt class="col-sm-3">Sipariş</dt><dd class="col-sm-9">@if (work.SalesOrder is not null) { <a asp-controller="SalesOrders" asp-action="Details" asp-route-id="@work.SalesOrderId">@work.SalesOrder.OrderNumber</a> } else { <span>Stoka üretim</span> }</dd>
     <dt class="col-sm-3">Durum</dt><dd class="col-sm-9"><partial name="_WorkOrderStatusBadge" model="work.Status" /></dd>
-    <dt class="col-sm-3">Planlanan / Üretilen / Kalan</dt><dd class="col-sm-9">@work.Quantity.ToString("N3") / @work.ProducedQuantity.ToString("N3") / @work.RemainingQuantity.ToString("N3") @work.Product.Unit.GetDisplayName()</dd>
+    <dt class="col-sm-3">Planlanan / Üretilen / Kalan</dt><dd class="col-sm-9">@work.Quantity.ToQuantity() / @work.ProducedQuantity.ToQuantity() / @work.RemainingQuantity.ToQuantity() @work.Product.Unit.GetDisplayName()</dd>
     <dt class="col-sm-3">Planlanan başlangıç</dt><dd class="col-sm-9">@work.PlannedStartDate.ToString("dd.MM.yyyy")</dd>
     <dt class="col-sm-3">Oluşturulma</dt><dd class="col-sm-9">@work.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
     <dt class="col-sm-3">Tamamlanma</dt><dd class="col-sm-9">@(work.CompletedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")</dd>
 </dl>
 <h2 class="h4">Malzeme ihtiyacı</h2>
-<p class="text-muted">Kalan @work.RemainingQuantity.ToString("N3") birim üretimin doğrudan bileşen ihtiyacı.</p>
+<p class="text-muted">Kalan @work.RemainingQuantity.ToQuantity() birim üretimin doğrudan bileşen ihtiyacı.</p>
 @if (Model.Requirements.Count == 0)
 {
     <div class="alert alert-danger">@Model.RequirementMessage</div>
@@ -27,7 +27,7 @@ else if (work.Status is WorkOrderStatus.Planned or WorkOrderStatus.InProgress)
     <tbody>@foreach (var line in Model.Requirements)
     {
         <tr class="@(!line.IsSufficient ? "table-danger" : "")"><td>@line.Code</td><td>@line.Name</td><td>@line.Unit.GetDisplayName()</td>
-            <td class="numeric">@line.QuantityPerUnit.ToString("N3")</td><td class="numeric">@line.RequiredQuantity.ToString("N3")</td><td class="numeric">@line.AvailableStock.ToString("N3")</td><td class="numeric">@line.Shortage.ToString("N3")</td></tr>
+            <td class="numeric">@line.QuantityPerUnit.ToQuantity()</td><td class="numeric">@line.RequiredQuantity.ToQuantity()</td><td class="numeric">@line.AvailableStock.ToQuantity()</td><td class="numeric">@line.Shortage.ToQuantity()</td></tr>
     }</tbody>
 </table></div>
 @if (work.Status is WorkOrderStatus.Planned or WorkOrderStatus.InProgress)

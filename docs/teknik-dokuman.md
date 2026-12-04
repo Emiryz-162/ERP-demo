@@ -453,7 +453,7 @@ Temiz seed'de `{"isEmriNo":"WO-2026-0005","miktar":8}` isteği için stok eksikl
 {
   "title": "Stok yetersiz, iş emri tamamlanamaz",
   "status": 409,
-  "shortages": ["YM-004 — Sandalye iskeleti: 2,000 Adet eksik."]
+  "shortages": ["YM-004 — Sandalye iskeleti: 2 Adet eksik."]
 }
 ```
 

@@ -12,7 +12,7 @@
 @foreach (var order in Model.Orders)
 {
     <tr class="@(order.IsOverdue ? "table-danger" : "")"><td>@order.OrderNumber</td><td class="name-cell">@order.Customer.Name</td>
-        <td class="name-cell product-name"><span class="text-nowrap">@order.Product.Code</span> — @order.Product.Name</td><td class="numeric">@order.Quantity.ToString("N3") @order.Product.Unit.GetDisplayName()</td>
+        <td class="name-cell product-name"><span class="text-nowrap">@order.Product.Code</span> — @order.Product.Name</td><td class="numeric">@order.Quantity.ToQuantity() @order.Product.Unit.GetDisplayName()</td>
         <td>@order.OrderDate.ToString("d")</td><td>@order.DueDate.ToString("d")
         @if (order.IsOverdue) { <span class="badge bg-danger overdue-indicator">Termin geçti</span> }</td>
         <td><partial name="_StatusBadge" model="order.Status" /></td><td class="actions-column"><div class="row-actions"><a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary row-action" title="@order.OrderNumber detayları" aria-label="@order.OrderNumber detayları"><partial name="_Icon" model='@("details")' /><span class="visually-hidden">Detay</span></a>

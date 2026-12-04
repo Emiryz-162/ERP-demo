@@ -3,7 +3,7 @@
     <dt class="col-sm-3">Sipariş no</dt><dd class="col-sm-9">@Model.OrderNumber</dd>
     <dt class="col-sm-3">Müşteri</dt><dd class="col-sm-9">@Model.Customer.Code — @Model.Customer.Name</dd>
     <dt class="col-sm-3">Mamul</dt><dd class="col-sm-9">@Model.Product.Code — @Model.Product.Name</dd>
-    <dt class="col-sm-3">Miktar</dt><dd class="col-sm-9">@Model.Quantity.ToString("N3") @Model.Product.Unit.GetDisplayName()</dd>
+    <dt class="col-sm-3">Miktar</dt><dd class="col-sm-9">@Model.Quantity.ToQuantity() @Model.Product.Unit.GetDisplayName()</dd>
     <dt class="col-sm-3">Sipariş tarihi</dt><dd class="col-sm-9">@Model.OrderDate.ToString("d")</dd>
     <dt class="col-sm-3">Termin tarihi</dt><dd class="col-sm-9">@Model.DueDate.ToString("d") @if (Model.IsOverdue) { <span class="badge bg-danger">Termin geçti</span> }</dd>
     <dt class="col-sm-3">Durum</dt><dd class="col-sm-9"><partial name="_StatusBadge" model="Model.Status" /></dd>

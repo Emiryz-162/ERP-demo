@@ -10,7 +10,7 @@
     <tbody>@foreach (var work in Model.WorkOrders)
     {
         <tr><td><a asp-action="Details" asp-route-id="@work.Id">@work.WorkOrderNumber</a></td><td class="name-cell"><span class="text-nowrap">@work.Product.Code</span> — @work.Product.Name</td>
-            <td>@work.SalesOrder?.OrderNumber</td><td class="numeric">@work.Quantity.ToString("N3")</td><td class="numeric">@work.ProducedQuantity.ToString("N3")</td>
+            <td>@work.SalesOrder?.OrderNumber</td><td class="numeric">@work.Quantity.ToQuantity()</td><td class="numeric">@work.ProducedQuantity.ToQuantity()</td>
             <td><partial name="_WorkOrderStatusBadge" model="work.Status" /></td><td>@work.PlannedStartDate.ToString("dd.MM.yyyy")</td></tr>
     }</tbody>
 </table></div>

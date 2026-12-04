@@ -30,7 +30,7 @@
             </div>
             <div class="mb-3">
                 <label for="current-stock" class="form-label">Stok</label>
-                <input id="current-stock" class="form-control" value="@Model.StockQuantity.ToString("N3")" readonly aria-describedby="stock-help" />
+                <input id="current-stock" class="form-control" value="@Model.StockQuantity.ToQuantity()" readonly aria-describedby="stock-help" />
                 <div id="stock-help" class="form-text">Stok miktarı stok hareketleri ile değişir.</div>
             </div>
             <div class="mb-3">

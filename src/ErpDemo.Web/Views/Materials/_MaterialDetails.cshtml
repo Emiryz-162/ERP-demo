@@ -9,9 +9,9 @@
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Unit)</dt>
     <dd class="col-sm-9">@Model.Unit.GetDisplayName()</dd>
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.StockQuantity)</dt>
-    <dd class="col-sm-9">@Model.StockQuantity.ToString("N3")</dd>
+    <dd class="col-sm-9">@Model.StockQuantity.ToQuantity()</dd>
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CriticalStockLevel)</dt>
-    <dd class="col-sm-9">@Model.CriticalStockLevel.ToString("N3")</dd>
+    <dd class="col-sm-9">@Model.CriticalStockLevel.ToQuantity()</dd>
     <dt class="col-sm-3">Durum</dt>
     <dd class="col-sm-9">@(Model.IsBelowCritical ? "Kritik" : "Yeterli")</dd>
 </dl>

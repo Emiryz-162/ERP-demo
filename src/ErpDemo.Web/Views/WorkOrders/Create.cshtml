@@ -5,7 +5,7 @@
 <form asp-action="Create" method="post" class="form-panel col-md-6">
     <div asp-validation-summary="All" class="text-danger"></div>
     <div class="mb-3"><label asp-for="ProductId" class="form-label"></label><select asp-for="ProductId" asp-items="Model.Products" class="form-select"><option value="">Ürün seçiniz</option></select></div>
-    <div class="mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" type="text" inputmode="decimal" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" asp-format="{0:0.###}" type="text" inputmode="decimal" class="form-control" /></div>
     <div class="mb-3"><label asp-for="PlannedStartDate" class="form-label"></label><input asp-for="PlannedStartDate" class="form-control" /></div>
     <button class="btn btn-primary"><partial name="_Icon" model='@("add")' /> Oluştur</button> <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
 </form>

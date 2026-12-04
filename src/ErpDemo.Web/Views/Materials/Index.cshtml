@@ -38,8 +38,8 @@
             <tr class="@(material.IsBelowCritical ? "table-warning" : "")">
                 <td>@material.Code</td><td class="name-cell">@material.Name</td><td>@material.Type.GetDisplayName()</td>
                 <td>@material.Unit.GetDisplayName()</td>
-                <td class="text-end">@material.StockQuantity.ToString("N3")</td>
-                <td class="text-end">@material.CriticalStockLevel.ToString("N3")</td>
+                <td class="text-end">@material.StockQuantity.ToQuantity()</td>
+                <td class="text-end">@material.CriticalStockLevel.ToQuantity()</td>
                 <td>
                     @if (material.IsBelowCritical)
                     {

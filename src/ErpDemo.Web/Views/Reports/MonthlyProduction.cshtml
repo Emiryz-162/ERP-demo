@@ -13,10 +13,10 @@
 </form>
 <div class="table-responsive" role="region" aria-label="Veri tablosu" tabindex="0"><table class="table list-table table-striped"><thead><tr><th scope="col">Yıl</th><th scope="col">Ay</th><th scope="col">Ürün kodu</th><th scope="col">Ürün adı</th><th scope="col">Birim</th><th scope="col" class="numeric">Üretilen miktar</th><th scope="col" class="numeric">İş emri sayısı</th></tr></thead><tbody>
 @foreach (var row in Model)
-{ <tr><td>@row.Year</td><td>@System.Globalization.CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat.GetMonthName(row.Month)</td><td>@row.ProductCode</td><td class="name-cell">@row.ProductName</td><td>@row.Unit.GetDisplayName()</td><td class="numeric">@row.ProducedQuantity.ToString("N3")</td><td class="numeric">@row.WorkOrderCount</td></tr> }
+{ <tr><td>@row.Year</td><td>@System.Globalization.CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat.GetMonthName(row.Month)</td><td>@row.ProductCode</td><td class="name-cell">@row.ProductName</td><td>@row.Unit.GetDisplayName()</td><td class="numeric">@row.ProducedQuantity.ToQuantity()</td><td class="numeric">@row.WorkOrderCount</td></tr> }
 </tbody><tfoot>
 @foreach (var group in Model.GroupBy(x => x.Unit))
-{ <tr class="fw-bold"><td colspan="4">Toplam</td><td>@group.Key.GetDisplayName()</td><td class="numeric">@group.Sum(x => x.ProducedQuantity).ToString("N3")</td><td>—</td></tr> }
+{ <tr class="fw-bold"><td colspan="4">Toplam</td><td>@group.Key.GetDisplayName()</td><td class="numeric">@group.Sum(x => x.ProducedQuantity).ToQuantity()</td><td>—</td></tr> }
 </tfoot></table></div>
 <p class="text-muted">Bir iş emri farklı aylarda bildirilebilir; aylık farklı iş emri sayıları toplanmaz.</p>
 @if (Model.Count == 0) { <p class="empty-state">Seçilen yılda üretim kaydı bulunamadı.</p> }

@@ -9,7 +9,7 @@
 @foreach (var line in Model.Bom.Lines.OrderBy(l => l.Component.Code))
 {
     <tr><td>@line.Component.Code</td><td>@line.Component.Name</td><td>@line.Component.Type.GetDisplayName()</td>
-        <td class="text-end">@line.Quantity.ToString("N3")</td><td>@line.Component.Unit.GetDisplayName()</td>
+        <td class="text-end">@line.Quantity.ToQuantity()</td><td>@line.Component.Unit.GetDisplayName()</td>
         <td><form asp-action="RemoveLine" asp-route-id="@Model.Bom.Id" method="post">
             <input type="hidden" name="lineId" value="@line.Id" />
             <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="@line.Component.Code bileşenini çıkar"><partial name="_Icon" model='@("delete")' /> Çıkar</button>

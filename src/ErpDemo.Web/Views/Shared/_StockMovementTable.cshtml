@@ -6,8 +6,8 @@
         <tr><td>@movement.MovementDate.ToString("dd.MM.yyyy HH:mm")</td>
             <td class="name-cell"><a asp-controller="Materials" asp-action="Details" asp-route-id="@movement.MaterialId"><span class="text-nowrap">@movement.Material.Code</span> — @movement.Material.Name</a></td>
             <td><span class="badge @(movement.MovementType == MovementType.In ? "bg-success" : "bg-danger")">@movement.MovementType.GetDisplayName()</span></td>
-            <td class="numeric">@movement.Quantity.ToString("N3") @movement.Material.Unit.GetDisplayName()</td><td>@movement.SourceType.GetDisplayName()</td><td>@movement.SourceDocumentNo</td>
-            <td class="numeric">@movement.BalanceAfter.ToString("N3")</td><td class="description-cell">@movement.Description</td></tr>
+            <td class="numeric">@movement.Quantity.ToQuantity() @movement.Material.Unit.GetDisplayName()</td><td>@movement.SourceType.GetDisplayName()</td><td>@movement.SourceDocumentNo</td>
+            <td class="numeric">@movement.BalanceAfter.ToQuantity()</td><td class="description-cell">@movement.Description</td></tr>
     }
     @if (!Model.Any()) { <tr><td colspan="8" class="text-center py-4">Stok hareketi bulunamadı.</td></tr> }
     </tbody>

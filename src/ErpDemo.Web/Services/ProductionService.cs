@@ -22,7 +22,7 @@ public class ProductionService(ErpDbContext db, MaterialRequirementService requi
         var calculation = await requirements.CalculateResultAsync(work.ProductId, quantity);
         if (!calculation.Success) return OperationResult.Fail(calculation.Message);
         var lines = calculation.Lines;
-        var shortages = lines.Where(l => !l.IsSufficient).Select(l => $"{l.Code} — {l.Name}: {l.Shortage:N3} {l.Unit.GetDisplayName()} eksik.").ToList();
+        var shortages = lines.Where(l => !l.IsSufficient).Select(l => $"{l.Code} — {l.Name}: {l.Shortage.ToQuantity()} {l.Unit.GetDisplayName()} eksik.").ToList();
         if (shortages.Count > 0) return OperationResult.Fail("Stok yetersiz, iş emri tamamlanamaz", shortages);
         if (lines.Any(l => !QuantityRules.IsValid(l.RequiredQuantity)))
             return OperationResult.Fail("Bileşen miktarları üç ondalık basamakla ve stok sınırları içinde ifade edilmelidir.");

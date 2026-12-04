@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using ErpDemo.Web.Models;
 
 namespace ErpDemo.Web.Services;
 
@@ -10,7 +11,8 @@ public class CsvExporter
         var culture = CultureInfo.GetCultureInfo("tr-TR");
         string Escape(object? value)
         {
-            var text = value is IFormattable f ? f.ToString(null, culture) : value?.ToString() ?? "";
+            var text = value is decimal quantity ? quantity.ToQuantity()
+                : value is IFormattable f ? f.ToString(null, culture) : value?.ToString() ?? "";
             return text.IndexOfAny([';', '"', '\r', '\n']) >= 0 ? "\"" + text.Replace("\"", "\"\"") + "\"" : text;
         }
         var csv = new StringBuilder();
