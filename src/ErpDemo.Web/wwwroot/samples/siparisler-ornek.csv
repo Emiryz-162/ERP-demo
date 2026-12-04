@@ -1,0 +1,7 @@
+MusteriKodu;UrunKodu;Miktar;TerminTarihi;Not
+M-001;MM-001;5;2027-01-15;Masa siparişi
+M-002;MM-002;2,5;2027-02-15;Örnek kesirli miktar
+M-003;MM-003;3;2027-03-10;Sehpa siparişi
+M-YOK;MM-001;1;2027-01-20;Bilinmeyen müşteri
+M-001;HM-001;2;2027-01-20;Mamul olmayan ürün
+M-002;MM-002;-1;bozuk-tarih;Negatif miktar ve hatalı tarih

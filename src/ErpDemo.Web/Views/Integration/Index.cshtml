@@ -1,0 +1,33 @@
+@model ErpDemo.Web.Services.ImportResult
+@{ ViewData["Title"] = "Entegrasyon"; }
+<h1>Entegrasyon</h1>
+<p>EDI, firmalar arasında sipariş gibi ticari belgelerin elektronik aktarımıdır. Bu demo CSV veya XML dosyasındaki geçerli siparişleri topluca kaydeder; hatalı satırları atlar.</p>
+<p>MES, üretim sahasındaki gerçekleşmeleri ERP'ye bildirir. <a href="/swagger">ERP-demo API / Swagger</a> üzerinden üretim bildirebilir ve iş emri durumunu sorgulayabilirsiniz.</p>
+<p><a href="~/samples/siparisler-ornek.csv" download>Örnek CSV indir</a> · <a href="~/samples/siparisler-ornek.xml" download>Örnek XML indir</a> (örneklerde bilerek hatalı kayıtlar vardır).</p>
+<form asp-action="Import" method="post" enctype="multipart/form-data" class="card card-body mb-4">
+    <label for="file" class="form-label">Sipariş dosyası (UTF-8, CSV veya XML, en fazla 1 MB)</label>
+    <input id="file" name="file" type="file" accept=".csv,.xml" required class="form-control mb-3" />
+    <p class="text-muted">CSV başlığı: MusteriKodu;UrunKodu;Miktar;TerminTarihi;Not. Tarih: yyyy-MM-dd. Miktar: 2,5 veya 2.5.</p>
+    <button class="btn btn-primary" type="submit">Siparişleri içe aktar</button>
+</form>
+@if (Model is not null)
+{
+    <div class="row mb-4">
+        <div class="col-sm-4"><div class="card card-body">Toplam <strong>@Model.TotalRows</strong></div></div>
+        <div class="col-sm-4"><div class="card card-body">Aktarılan <strong>@Model.ImportedCount</strong></div></div>
+        <div class="col-sm-4"><div class="card card-body">Hatalı <strong>@Model.RowErrors.Count</strong></div></div>
+    </div>
+    <h2>Oluşturulan siparişler</h2>
+    <table class="table table-striped"><thead><tr><th>Sipariş no</th></tr></thead><tbody>
+    @foreach (var order in Model.CreatedOrders)
+    { <tr><td><a asp-controller="SalesOrders" asp-action="Details" asp-route-id="@order.Id">@order.OrderNumber</a></td></tr> }
+    </tbody></table>
+    <h2>Hatalı satırlar</h2>
+    <p>CSV için fiziksel başlangıç satırı, XML için kayıt sırası gösterilir. 0: dosya hatası.</p>
+    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Satır / kayıt</th><th>Ham veri</th><th>Hatalar</th></tr></thead><tbody>
+    @foreach (var error in Model.RowErrors)
+    {
+        <tr><td>@error.RowNumber</td><td class="text-break">@error.RawData</td><td><ul>@foreach (var message in error.Errors) { <li>@message</li> }</ul></td></tr>
+    }
+    </tbody></table></div>
+}

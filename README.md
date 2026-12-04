@@ -121,3 +121,31 @@ rollback ve SQL Server eşzamanlılık davranışı için LocalDB üzerinde ayr�
 dotnet ef migrations add AddWorkOrdersAndStockMovements -p src/ErpDemo.Web
 ```
 
+
+## Modül 6–7: Raporlar ve entegrasyon
+
+`/Reports` altında kritik stok, geciken siparişler ve yıl seçmeli aylık üretim raporları
+bulunur. `AddReportViews` migration'ı `dbo.vw_CriticalStock`,
+`dbo.vw_OverdueSalesOrders` ve `dbo.sp_MonthlyProductionSummary` SQL nesnelerini oluşturur;
+Down metodu üçünü de kaldırır. Rapor tipleri keyless olup tablo oluşturmaz.
+CSV indirmeleri UTF-8 BOM, noktalı virgül ve Türkçe sayı biçimi kullanır.
+Farklı birimler ayrı toplanır; aylık farklı iş emri sayıları yıllık olarak toplanmaz.
+
+`/Integration` sayfasına en fazla 1 MB UTF-8 CSV/XML yüklenebilir. CSV başlık satırı
+`MusteriKodu;UrunKodu;Miktar;TerminTarihi;Not`, termin biçimi `yyyy-MM-dd` olmalıdır.
+Miktar hem virgül hem nokta kabul eder. Geçerli kayıtlar tek SaveChanges ile kaydedilir;
+hatalı kayıtlar satır/kayıt numarası ve tüm hatalarıyla gösterilir. XML bozuksa hiçbir
+kayıt aktarılmaz. CSV satır numarası başlığı da sayar; XML numarası 1'den başlayan kayıt sırasıdır.
+`wwwroot/samples/` örnekleri üç geçerli ve üç bilerek hatalı kayıt içerir (2027 terminleri).
+
+MES uçları:
+- `POST /api/uretim-bildirimi`: `isEmriNo`, `miktar`, isteğe bağlı `istasyon`, `bildirimZamani`.
+- `GET /api/is-emirleri/{isEmriNo}`: güncel üretilen/kalan miktar ve durum.
+- 400: alan doğrulaması, 404: bulunamayan iş emri, 409: iş kuralı veya stok yetersizliği.
+  409 gövdesindeki `shortages` dizisi eksik bileşen açıklamalarını taşır.
+- `/swagger`: tüm ortamlarda açık Türkçe API dokümanı. `ErpDemo.Web.http` örnek istekleri içerir.
+
+MES bildirimi mevcut ProductionService üzerinden sarf ve mamul girişini aynı işlemde
+kaydeder; giriş kaynağı MesReport, açıklaması istasyon bilgisidir. Demo API kimlik
+doğrulaması içermez. InMemory testleri import, CSV kaçışları, API durum kodları ve
+stok güncellemelerini doğrular; SQL view/yordam çalışması için LocalDB gerekir.

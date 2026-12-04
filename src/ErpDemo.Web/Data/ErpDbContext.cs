@@ -1,4 +1,5 @@
 using ErpDemo.Web.Models;
+using ErpDemo.Web.Models.Reports;
 using Microsoft.EntityFrameworkCore;
 
 namespace ErpDemo.Web.Data;
@@ -12,9 +13,29 @@ public class ErpDbContext(DbContextOptions<ErpDbContext> options) : DbContext(op
     public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<CriticalStockRow> CriticalStockRows => Set<CriticalStockRow>();
+    public DbSet<OverdueOrderRow> OverdueOrderRows => Set<OverdueOrderRow>();
+    public DbSet<MonthlyProductionRow> MonthlyProductionRows => Set<MonthlyProductionRow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var critical = modelBuilder.Entity<CriticalStockRow>();
+        critical.HasNoKey().ToView("vw_CriticalStock", "dbo");
+        critical.Property(x => x.Type).HasConversion<string>();
+        critical.Property(x => x.Unit).HasConversion<string>();
+        critical.Property(x => x.StockQuantity).HasPrecision(18, 3);
+        critical.Property(x => x.CriticalStockLevel).HasPrecision(18, 3);
+        critical.Property(x => x.Shortage).HasPrecision(19, 3);
+        critical.Property(x => x.OpenRequirement).HasPrecision(38, 6);
+        var overdue = modelBuilder.Entity<OverdueOrderRow>();
+        overdue.HasNoKey().ToView("vw_OverdueSalesOrders", "dbo");
+        overdue.Property(x => x.Status).HasConversion<string>();
+        overdue.Property(x => x.Quantity).HasPrecision(18, 3);
+        var monthly = modelBuilder.Entity<MonthlyProductionRow>();
+        monthly.HasNoKey().ToView((string?)null);
+        monthly.Property(x => x.Unit).HasConversion<string>();
+        monthly.Property(x => x.ProducedQuantity).HasPrecision(38, 3);
+
         var material = modelBuilder.Entity<Material>();
         material.HasIndex(m => m.Code).IsUnique();
         material.Property(m => m.Type).HasConversion<string>().HasMaxLength(30);

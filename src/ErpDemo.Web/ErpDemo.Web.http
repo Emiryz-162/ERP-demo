@@ -1,0 +1,29 @@
+@host = http://localhost:5047
+@workOrder = WO-2026-0001
+
+### İş emri durumu (uygulamadaki gerçek numarayı kullanınız)
+GET {{host}}/api/is-emirleri/{{workOrder}}
+Accept: application/json
+
+### MES üretim bildirimi
+POST {{host}}/api/uretim-bildirimi
+Content-Type: application/json
+
+{
+  "isEmriNo": "{{workOrder}}",
+  "miktar": 1,
+  "istasyon": "Montaj-01",
+  "bildirimZamani": "2026-12-04T14:30:00"
+}
+
+### Bulunamayan iş emri: 404
+POST {{host}}/api/uretim-bildirimi
+Content-Type: application/json
+
+{ "isEmriNo": "WO-YOK", "miktar": 1 }
+
+### Geçersiz miktar: 400
+POST {{host}}/api/uretim-bildirimi
+Content-Type: application/json
+
+{ "isEmriNo": "{{workOrder}}", "miktar": 0 }

@@ -1,0 +1,9 @@
+@model List<ErpDemo.Web.Models.Reports.OverdueOrderRow>
+@{ ViewData["Title"] = "Geciken siparişler"; }
+<h1>Geciken siparişler</h1>
+<p>SQL view: dbo.vw_OverdueSalesOrders. Termin tarihi bugünden önce olan ve sevk edilmemiş siparişler.</p>
+<a asp-action="OverdueOrders" asp-route-format="csv" class="btn btn-outline-primary mb-3">CSV indir</a>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Sipariş no</th><th>Müşteri</th><th>Ürün kodu</th><th>Ürün adı</th><th>Miktar</th><th>Sipariş tarihi</th><th>Termin tarihi</th><th>Gecikme (gün)</th><th>Durum</th></tr></thead><tbody>
+@foreach (var row in Model)
+{ <tr><td>@row.OrderNumber</td><td>@row.CustomerName</td><td>@row.ProductCode</td><td>@row.ProductName</td><td>@row.Quantity.ToString("N3")</td><td>@row.OrderDate.ToString("dd.MM.yyyy")</td><td>@row.DueDate.ToString("dd.MM.yyyy")</td><td>@row.DaysOverdue</td><td>@row.Status.GetDisplayName()</td></tr> }
+</tbody><tfoot><tr><td colspan="9">Toplam @Model.Count geciken sipariş</td></tr></tfoot></table></div>

@@ -1,0 +1,22 @@
+@model List<ErpDemo.Web.Models.Reports.MonthlyProductionRow>
+@{ ViewData["Title"] = "Aylık üretim özeti"; var year = (int)ViewData["Year"]!; }
+<h1>Aylık üretim özeti</h1>
+<p>SQL stored procedure: dbo.sp_MonthlyProductionSummary. İş emri ve MES üretim girişleri birlikte raporlanır.</p>
+<form method="get" class="d-flex gap-2 mb-3">
+    <label for="year" class="form-label">Yıl</label>
+    <select id="year" name="year" class="form-select w-auto">
+    @foreach (var value in Enumerable.Range(Math.Max(1, Math.Min(year, DateTime.Today.Year) - 5), Math.Min(9998, Math.Max(year, DateTime.Today.Year) + 1) - Math.Max(1, Math.Min(year, DateTime.Today.Year) - 5) + 1))
+    { <option value="@value" selected="@(value == year)">@value</option> }
+    </select>
+    <button type="submit" class="btn btn-primary">Göster</button>
+    <a asp-action="MonthlyProduction" asp-route-year="@year" asp-route-format="csv" class="btn btn-outline-primary">CSV indir</a>
+</form>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Yıl</th><th>Ay</th><th>Ürün kodu</th><th>Ürün adı</th><th>Birim</th><th>Üretilen miktar</th><th>İş emri sayısı</th></tr></thead><tbody>
+@foreach (var row in Model)
+{ <tr><td>@row.Year</td><td>@System.Globalization.CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat.GetMonthName(row.Month)</td><td>@row.ProductCode</td><td>@row.ProductName</td><td>@row.Unit.GetDisplayName()</td><td>@row.ProducedQuantity.ToString("N3")</td><td>@row.WorkOrderCount</td></tr> }
+</tbody><tfoot>
+@foreach (var group in Model.GroupBy(x => x.Unit))
+{ <tr class="fw-bold"><td colspan="4">Toplam</td><td>@group.Key.GetDisplayName()</td><td>@group.Sum(x => x.ProducedQuantity).ToString("N3")</td><td>—</td></tr> }
+</tfoot></table></div>
+<p class="text-muted">Bir iş emri farklı aylarda bildirilebilir; aylık farklı iş emri sayıları toplanmaz.</p>
+@if (Model.Count == 0) { <p>Seçilen yılda üretim kaydı bulunamadı.</p> }

@@ -7,14 +7,14 @@ namespace ErpDemo.Web.Services;
 public class ProductionService(ErpDbContext db, MaterialRequirementService requirements, InventoryService inventory)
 {
     public async Task<OperationResult> ReportProductionAsync(int workOrderId, decimal quantity,
-        StockSourceType sourceType = StockSourceType.WorkOrderOutput, DateTime? at = null)
+        StockSourceType sourceType = StockSourceType.WorkOrderOutput, DateTime? at = null, string? description = null)
     {
         if (sourceType != StockSourceType.WorkOrderOutput && sourceType != StockSourceType.MesReport)
             return OperationResult.Fail("Üretim girişi veya MES bildirimi seçiniz.");
         // Sarf, üretim girişi ve iş emri durumu aynı işlemde kesinleşir.
         await using var transaction = await db.Database.BeginTransactionAsync();
         var work = await db.WorkOrders.SingleOrDefaultAsync(w => w.Id == workOrderId);
-        if (work is null) return OperationResult.Fail("İş emri bulunamadı.");
+        if (work is null) return OperationResult.Fail("İş emri bulunamadı.", errorCode: OperationErrorCode.NotFound);
         if (work.Status == WorkOrderStatus.Completed || work.Status == WorkOrderStatus.Cancelled)
             return OperationResult.Fail("Tamamlanmış veya iptal edilmiş iş emrine üretim bildirilemez.");
         if (!QuantityRules.IsValid(quantity) || quantity > work.RemainingQuantity)
@@ -36,7 +36,7 @@ public class ProductionService(ErpDbContext db, MaterialRequirementService requi
                 StockSourceType.WorkOrderConsumption, work.WorkOrderNumber, at: timestamp);
             if (!result.Success) { db.ChangeTracker.Clear(); return result; }
         }
-        var output = await inventory.StageMovementAsync(work.ProductId, MovementType.In, quantity, sourceType, work.WorkOrderNumber, at: timestamp);
+        var output = await inventory.StageMovementAsync(work.ProductId, MovementType.In, quantity, sourceType, work.WorkOrderNumber, description, timestamp);
         if (!output.Success) { db.ChangeTracker.Clear(); return output; }
         work.ProducedQuantity += quantity;
         work.Status = work.RemainingQuantity == 0 ? WorkOrderStatus.Completed : WorkOrderStatus.InProgress;

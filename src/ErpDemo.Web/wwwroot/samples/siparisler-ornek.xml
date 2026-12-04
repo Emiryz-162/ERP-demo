@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Siparisler>
+  <Siparis><MusteriKodu>M-001</MusteriKodu><UrunKodu>MM-001</UrunKodu><Miktar>5</Miktar><TerminTarihi>2027-01-15</TerminTarihi><Not>Masa siparişi</Not></Siparis>
+  <Siparis><MusteriKodu>M-002</MusteriKodu><UrunKodu>MM-002</UrunKodu><Miktar>2.5</Miktar><TerminTarihi>2027-02-15</TerminTarihi><Not>Örnek kesirli miktar</Not></Siparis>
+  <Siparis><MusteriKodu>M-003</MusteriKodu><UrunKodu>MM-003</UrunKodu><Miktar>3</Miktar><TerminTarihi>2027-03-10</TerminTarihi><Not>Sehpa siparişi</Not></Siparis>
+  <Siparis><MusteriKodu>M-YOK</MusteriKodu><UrunKodu>MM-001</UrunKodu><Miktar>1</Miktar><TerminTarihi>2027-01-20</TerminTarihi><Not>Bilinmeyen müşteri</Not></Siparis>
+  <Siparis><MusteriKodu>M-001</MusteriKodu><UrunKodu>HM-001</UrunKodu><Miktar>2</Miktar><TerminTarihi>2027-01-20</TerminTarihi><Not>Mamul olmayan ürün</Not></Siparis>
+  <Siparis><MusteriKodu>M-002</MusteriKodu><UrunKodu>MM-002</UrunKodu><Miktar>-1</Miktar><TerminTarihi>bozuk-tarih</TerminTarihi><Not>Negatif miktar ve hatalı tarih</Not></Siparis>
+</Siparisler>

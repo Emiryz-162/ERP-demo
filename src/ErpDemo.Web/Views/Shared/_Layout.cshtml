@@ -27,12 +27,9 @@
                         <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index">Müşteriler</a></li>
                         <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "WorkOrders" ? "active" : "")" asp-controller="WorkOrders" asp-action="Index">İş Emirleri</a></li>
                         <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StockMovements" ? "active" : "")" asp-controller="StockMovements" asp-action="Index">Stok Hareketleri</a></li>
-                        @foreach (var module in new[] { "Raporlar", "Entegrasyon" })
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link disabled" href="#" aria-disabled="true" tabindex="-1">@module</a>
-                            </li>
-                        }
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Index">Raporlar</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Integration" asp-action="Index">Entegrasyon</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/swagger">API / Swagger</a></li>
                     </ul>
                 </div>
             </div>

@@ -20,6 +20,19 @@ builder.Services.AddScoped<ErpDemo.Web.Services.InventoryService>();
 builder.Services.AddScoped<ErpDemo.Web.Services.WorkOrderService>();
 builder.Services.AddScoped<ErpDemo.Web.Services.ProductionService>();
 builder.Services.AddScoped<ErpDemo.Web.Services.SalesOrderService>();
+builder.Services.AddScoped<ErpDemo.Web.Services.OrderImportService>();
+builder.Services.AddScoped<ErpDemo.Web.Services.CsvExporter>();
+builder.Services.AddScoped<ErpDemo.Web.Services.ReportService>();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "ERP-demo API", Version = "v1",
+        Description = "MES benzeri üretim bildirimi ve iş emri durumu entegrasyonu."
+    });
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "ErpDemo.Web.xml"));
+});
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
     options.SetDefaultCulture("tr-TR")
@@ -30,6 +43,8 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 });
 
 var app = builder.Build();
+app.UseSwagger();
+app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "ERP-demo API v1"));
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -47,6 +62,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
+app.MapControllers();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
