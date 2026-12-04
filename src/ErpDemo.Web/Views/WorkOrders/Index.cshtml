@@ -1,18 +1,17 @@
 @model ErpDemo.Web.ViewModels.WorkOrderIndexViewModel
 @{ ViewData["Title"] = "İş Emirleri"; }
-<h1>İş Emirleri</h1>
-<a asp-action="Create" class="btn btn-primary mb-3">Yeni iş emri</a>
-<form method="get" class="row g-2 mb-3">
+<header class="page-header"><h1>İş Emirleri</h1><a asp-action="Create" class="btn btn-primary"><partial name="_Icon" model='@("add")' /> Yeni iş emri</a></header>
+<form method="get" class="filter-panel row g-2 mb-3">
     <div class="col-md-4"><label asp-for="Status" class="form-label">Durum</label><select asp-for="Status" asp-items="Html.GetEnumSelectList<WorkOrderStatus>()" class="form-select"><option value="">Tümü</option></select></div>
-    <div class="col-md-2 align-self-end"><button class="btn btn-outline-primary">Filtrele</button></div>
+    <div class="col-md-2 align-self-end"><button class="btn btn-outline-primary"><partial name="_Icon" model='@("filter")' /> Filtrele</button></div>
 </form>
-<div class="table-responsive"><table class="table table-striped align-middle">
-    <thead><tr><th>No</th><th>Ürün</th><th>Sipariş no</th><th>Planlanan</th><th>Üretilen</th><th>Durum</th><th>Plan tarihi</th></tr></thead>
+<div class="table-responsive" role="region" aria-label="Veri tablosu" tabindex="0"><table class="table list-table table-striped align-middle">
+    <thead><tr><th scope="col">No</th><th scope="col">Ürün</th><th scope="col">Sipariş no</th><th scope="col" class="numeric">Planlanan</th><th scope="col" class="numeric">Üretilen</th><th scope="col">Durum</th><th scope="col">Plan tarihi</th></tr></thead>
     <tbody>@foreach (var work in Model.WorkOrders)
     {
-        <tr><td><a asp-action="Details" asp-route-id="@work.Id">@work.WorkOrderNumber</a></td><td>@work.Product.Code — @work.Product.Name</td>
-            <td>@work.SalesOrder?.OrderNumber</td><td>@work.Quantity.ToString("N3")</td><td>@work.ProducedQuantity.ToString("N3")</td>
-            <td>@work.Status.GetDisplayName()</td><td>@work.PlannedStartDate.ToString("dd.MM.yyyy")</td></tr>
+        <tr><td><a asp-action="Details" asp-route-id="@work.Id">@work.WorkOrderNumber</a></td><td class="name-cell"><span class="text-nowrap">@work.Product.Code</span> — @work.Product.Name</td>
+            <td>@work.SalesOrder?.OrderNumber</td><td class="numeric">@work.Quantity.ToString("N3")</td><td class="numeric">@work.ProducedQuantity.ToString("N3")</td>
+            <td><partial name="_WorkOrderStatusBadge" model="work.Status" /></td><td>@work.PlannedStartDate.ToString("dd.MM.yyyy")</td></tr>
     }</tbody>
 </table></div>
-@if (Model.WorkOrders.Count == 0) { <p class="text-muted">İş emri bulunamadı.</p> }
+@if (Model.WorkOrders.Count == 0) { <p class="empty-state">İş emri bulunamadı.</p> }

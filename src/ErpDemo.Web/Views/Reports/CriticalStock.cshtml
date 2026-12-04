@@ -1,15 +1,15 @@
 @model List<ErpDemo.Web.Models.Reports.CriticalStockRow>
 @{ ViewData["Title"] = "Kritik stok"; }
-<h1>Kritik stok</h1>
+<partial name="_PageHeader" model='@("Kritik stok")' />
 <p>SQL view: dbo.vw_CriticalStock. Açık ihtiyaç, planlanan ve devam eden iş emirlerinin kalan doğrudan bileşen ihtiyacıdır.</p>
-<a asp-action="CriticalStock" asp-route-format="csv" class="btn btn-outline-primary mb-3">CSV indir</a>
-<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Kod</th><th>Ad</th><th>Tür</th><th>Birim</th><th>Stok</th><th>Kritik seviye</th><th>Eksik</th><th>Açık ihtiyaç</th></tr></thead><tbody>
+<a asp-action="CriticalStock" asp-route-format="csv" class="btn btn-outline-primary mb-3"><partial name="_Icon" model='@("download")' /> CSV indir</a>
+<div class="table-responsive" role="region" aria-label="Veri tablosu" tabindex="0"><table class="table list-table table-striped"><thead><tr><th scope="col">Kod</th><th scope="col">Ad</th><th scope="col">Tür</th><th scope="col">Birim</th><th scope="col" class="numeric">Stok</th><th scope="col" class="numeric">Kritik seviye</th><th scope="col" class="numeric">Eksik</th><th scope="col" class="numeric">Açık ihtiyaç</th></tr></thead><tbody>
 @foreach (var row in Model)
 {
-    <tr><td>@row.Code</td><td>@row.Name</td><td>@row.Type.GetDisplayName()</td><td>@row.Unit.GetDisplayName()</td><td>@row.StockQuantity.ToString("N3")</td><td>@row.CriticalStockLevel.ToString("N3")</td><td>@row.Shortage.ToString("N3")</td><td>@row.OpenRequirement.ToString("N3")</td></tr>
+    <tr class="table-warning"><td>@row.Code</td><td class="name-cell">@row.Name</td><td>@row.Type.GetDisplayName()</td><td>@row.Unit.GetDisplayName()</td><td class="numeric">@row.StockQuantity.ToString("N3")</td><td class="numeric">@row.CriticalStockLevel.ToString("N3")</td><td class="numeric">@row.Shortage.ToString("N3")</td><td class="numeric">@row.OpenRequirement.ToString("N3")</td></tr>
 }
 </tbody><tfoot>
 @foreach (var group in Model.GroupBy(x => x.Unit))
-{ <tr class="fw-bold"><td colspan="3">Toplam</td><td>@group.Key.GetDisplayName()</td><td>@group.Sum(x => x.StockQuantity).ToString("N3")</td><td>@group.Sum(x => x.CriticalStockLevel).ToString("N3")</td><td>@group.Sum(x => x.Shortage).ToString("N3")</td><td>@group.Sum(x => x.OpenRequirement).ToString("N3")</td></tr> }
+{ <tr class="fw-bold"><td colspan="3">Toplam</td><td>@group.Key.GetDisplayName()</td><td class="numeric">@group.Sum(x => x.StockQuantity).ToString("N3")</td><td class="numeric">@group.Sum(x => x.CriticalStockLevel).ToString("N3")</td><td class="numeric">@group.Sum(x => x.Shortage).ToString("N3")</td><td class="numeric">@group.Sum(x => x.OpenRequirement).ToString("N3")</td></tr> }
 </tfoot></table></div>
-@if (Model.Count == 0) { <p>Kritik stok kaydı bulunamadı.</p> }
+@if (Model.Count == 0) { <p class="empty-state">Kritik stok kaydı bulunamadı.</p> }

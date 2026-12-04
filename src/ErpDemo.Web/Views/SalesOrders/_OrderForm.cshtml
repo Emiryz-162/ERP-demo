@@ -6,4 +6,4 @@
 <div class="mb-3"><label asp-for="OrderDate" class="form-label"></label><input asp-for="OrderDate" class="form-control" /><span asp-validation-for="OrderDate" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" class="form-control" /><span asp-validation-for="DueDate" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control"></textarea><span asp-validation-for="Notes" class="text-danger"></span></div>
-<button type="submit" class="btn btn-primary">Kaydet</button> <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+<button type="submit" class="btn btn-primary"><partial name="_Icon" model='@("check")' /> Kaydet</button> <a asp-action="Index" class="btn btn-outline-secondary"><partial name="_Icon" model='@("cancel")' /> Vazgeç</a>

@@ -2,10 +2,10 @@
 @{
     ViewData["Title"] = "Yeni Malzeme";
 }
-<h1 class="mb-4">Yeni Malzeme</h1>
+<partial name="_PageHeader" model='@("Yeni Malzeme")' />
 <div class="row">
     <div class="col-lg-6">
-        <form asp-action="Create" method="post">
+        <form asp-action="Create" method="post" class="form-panel">
             
             <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
             <div class="mb-3">
@@ -40,8 +40,8 @@
                 <div id="critical-help" class="form-text">Stok bu seviyeye indiğinde ikmal gerekir. Ondalık için virgül kullanınız.</div>
                 <span asp-validation-for="CriticalStockLevel" class="text-danger"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Kaydet</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            <button type="submit" class="btn btn-primary"><partial name="_Icon" model='@("check")' /> Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary"><partial name="_Icon" model='@("cancel")' /> Vazgeç</a>
         </form>
     </div>
 </div>

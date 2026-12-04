@@ -1,58 +1,82 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var groups = new[] {
+        (Title: "", Links: new[] { ("Home", "dashboard", "Genel Bakış") }),
+        (Title: "Ana veriler", Links: new[] { ("Materials", "materials", "Malzemeler"), ("BillOfMaterials", "bom", "Ürün Ağaçları"), ("Customers", "customers", "Müşteriler") }),
+        (Title: "Operasyon", Links: new[] { ("SalesOrders", "sales-orders", "Siparişler"), ("WorkOrders", "work-orders", "İş Emirleri"), ("StockMovements", "stock", "Stok Hareketleri") }),
+        (Title: "Analiz ve entegrasyon", Links: new[] { ("Reports", "reports", "Raporlar"), ("Integration", "integration", "Entegrasyon") })
+    };
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var theme;
+            try { theme = localStorage.getItem('erp-theme'); } catch (e) {}
+            if (theme !== 'dark' && theme !== 'light') theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            document.documentElement.style.colorScheme = theme;
+        })();
+    </script>
     <title>@ViewData["Title"] - ERP-demo</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom mb-4">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">ERP-demo</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav">
-                        <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Materials" ? "active" : "")"
-                               asp-controller="Materials" asp-action="Index">Malzemeler</a>
-                        </li>
-                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "BillOfMaterials" ? "active" : "")" asp-controller="BillOfMaterials" asp-action="Index">Ürün Ağaçları</a></li>
-                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SalesOrders" ? "active" : "")" asp-controller="SalesOrders" asp-action="Index">Siparişler</a></li>
-                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index">Müşteriler</a></li>
-                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "WorkOrders" ? "active" : "")" asp-controller="WorkOrders" asp-action="Index">İş Emirleri</a></li>
-                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StockMovements" ? "active" : "")" asp-controller="StockMovements" asp-action="Index">Stok Hareketleri</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Index">Raporlar</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Integration" asp-action="Index">Entegrasyon</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/swagger">API / Swagger</a></li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
+    <a href="#main-content" class="skip-link">İçeriğe geç</a>
+    <header class="mobile-bar d-lg-none">
+        <a class="brand" asp-controller="Home" asp-action="Index"><partial name="_Icon" model='@("logo")' /> ERP-demo</a>
+        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Menüyü aç"><partial name="_Icon" model='@("menu")' /><span class="visually-hidden">Menüyü aç</span></button>
     </header>
-    <div class="container">
-        @if (TempData["Success"] is string success)
-        {
-            <div class="alert alert-success" role="status">@success</div>
-        }
-        @if (TempData["Error"] is string error)
-        {
-            <div class="alert alert-danger" role="alert">@error</div>
-        }
-        <main role="main" class="pb-4">@RenderBody()</main>
+    <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-labelledby="sidebar-title">
+        <div class="sidebar-brand">
+            <a class="brand" asp-controller="Home" asp-action="Index" id="sidebar-title"><partial name="_Icon" model='@("logo")' /> ERP-demo</a>
+            <button type="button" class="btn btn-outline-secondary d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Menüyü kapat"><partial name="_Icon" model='@("cancel")' /><span class="visually-hidden">Menüyü kapat</span></button>
+        </div>
+        <nav class="sidebar-nav" aria-label="Ana gezinme">
+            @foreach (var group in groups)
+            {
+                <div class="nav-section">
+                    @if (group.Title.Length > 0) { <p class="nav-section-title">@group.Title</p> }
+                    @foreach (var (controller, icon, label) in group.Links)
+                    {
+                        var active = currentController == controller;
+                        <a class="sidebar-link @(active ? "active" : "")" asp-controller="@controller" asp-action="Index" aria-current="@(active ? "page" : null)"><partial name="_Icon" model="icon" /><span>@label</span></a>
+                    }
+                    @if (group.Title == "Analiz ve entegrasyon")
+                    {
+                        <a class="sidebar-link" href="/swagger"><partial name="_Icon" model='@("api")' /><span>API / Swagger</span></a>
+                    }
+                </div>
+            }
+        </nav>
+        <div class="sidebar-footer">
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Tema: Koyu/Açık" aria-pressed="false">
+                <span class="theme-sun"><partial name="_Icon" model='@("sun")' /></span><span class="theme-moon"><partial name="_Icon" model='@("moon")' /></span>
+                <span>Tema: <span id="theme-label">Koyu/Açık</span></span><span class="theme-switch" aria-hidden="true"></span>
+            </button>
+            <p>ERP-demo · Mobilya atölyesi</p>
+        </div>
+    </aside>
+    <div class="workspace">
+        <main id="main-content" tabindex="-1">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success" role="status"><partial name="_Icon" model='@("check")' /> @success</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger" role="alert"><partial name="_Icon" model='@("warning")' /> @error</div>
+            }
+            @RenderBody()
+        </main>
     </div>
-    <footer class="border-top text-muted py-3">
-        <div class="container">ERP-demo · Mobilya atölyesi</div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-

@@ -1,9 +1,9 @@
 @model BillOfMaterial
 @{ ViewData["Title"] = "Ürün Ağacını Sil"; }
-<h1>Ürün Ağacını Sil</h1>
+<partial name="_PageHeader" model='@("Ürün Ağacını Sil")' />
 <div class="alert alert-warning">@Model.Product.Code — @Model.Product.Name ürün ağacı ve tüm bileşen satırları silinecek. Devam etmek istiyor musunuz?</div>
 <p>@Model.Description</p>
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Sil</button>
-    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-panel">
+    <button type="submit" class="btn btn-danger"><partial name="_Icon" model='@("delete")' /> Sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><partial name="_Icon" model='@("cancel")' /> Vazgeç</a>
 </form>

@@ -1,0 +1,3 @@
+@model WorkOrderStatus
+@{ var tone = Model switch { WorkOrderStatus.InProgress => "warning", WorkOrderStatus.Completed => "success", WorkOrderStatus.Cancelled => "neutral", _ => "info" }; }
+<span class="badge status-@tone">@Model.GetDisplayName()</span>

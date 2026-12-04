@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Hata";
 }
-<h1>İşlem tamamlanamadı</h1>
+<partial name="_PageHeader" model='@("İşlem tamamlanamadı")' />
 <p>Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.</p>
 @if (Model.ShowRequestId)
 {

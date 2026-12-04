@@ -16,7 +16,14 @@ Bir mobilya atölyesinde müşteri siparişinin iş emrine, reçetedeki bileşen
 | ![Ürün ağacı](docs/img/03-urun-agaci.png)<br>Ürün ağacı | ![Müşteri siparişleri](docs/img/04-siparisler.png)<br>Müşteri siparişleri |
 | ![İş emri – malzeme ihtiyacı ve eksikler](docs/img/05-is-emri-eksik.png)<br>İş emri – malzeme ihtiyacı ve eksikler | ![Stok hareketleri](docs/img/06-stok-hareketleri.png)<br>Stok hareketleri |
 | ![Kritik stok raporu](docs/img/07-rapor-kritik-stok.png)<br>Kritik stok raporu | ![EDI içe aktarma sonucu](docs/img/08-edi-ice-aktarma.png)<br>EDI içe aktarma sonucu |
-| ![MES API – Swagger](docs/img/09-swagger.png)<br>MES API – Swagger | |
+| ![MES API – Swagger](docs/img/09-swagger.png)<br>MES API – Swagger | ![Açık tema](docs/img/10-acik-tema.png)<br>Açık tema |
+
+## Arayüz ve tasarım
+
+- Sol tarafta gruplu menü (Ana veriler, Operasyon, Analiz ve entegrasyon); mobilde açılır çekmeceye dönüşür.
+- Açık ve koyu tema: varsayılan olarak işletim sistemi ayarını izler, menüdeki düğmeyle değiştirilir ve tarayıcıda hatırlanır.
+- Uygulamaya özel çizilmiş SVG ikon seti (`wwwroot/img/icons.svg`); ikon kütüphanesi veya emoji kullanılmaz.
+- Tasarım, [Impeccable](https://impeccable.style) tasarım skill'i ile yapıldı; renkler, tipografi ve bileşenler [DESIGN.md](DESIGN.md) dosyasında belgelenmiştir.
 
 ## Özellikler / modüller
 

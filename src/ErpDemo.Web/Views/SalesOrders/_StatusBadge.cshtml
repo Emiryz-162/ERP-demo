@@ -1,3 +1,3 @@
 @model SalesOrderStatus
-@{ var color = Model switch { SalesOrderStatus.InProduction => "warning text-dark", SalesOrderStatus.Shipped => "success", _ => "secondary" }; }
-<span class="badge bg-@color">@Model.GetDisplayName()</span>
+@{ var tone = Model switch { SalesOrderStatus.InProduction => "warning", SalesOrderStatus.Shipped => "success", _ => "info" }; }
+<span class="badge status-@tone">@Model.GetDisplayName()</span>

@@ -1,26 +1,27 @@
 @model SalesOrder
 @{ ViewData["Title"] = "Sipariş Detayı"; }
-<h1>Sipariş Detayı</h1>
+<partial name="_PageHeader" model='@("Sipariş Detayı")' />
 <partial name="_OrderDetails" model="Model" />
 @if (Model.Status == SalesOrderStatus.Open)
 {
-    <form asp-action="CreateWorkOrder" asp-route-id="@Model.Id" method="post" class="d-inline"><button class="btn btn-success">İş emri oluştur</button></form>
+    <form asp-action="CreateWorkOrder" asp-route-id="@Model.Id" method="post" class="d-inline"><button class="btn btn-success"><partial name="_Icon" model='@("add")' /> İş emri oluştur</button></form>
 }
 @if (Model.Status == SalesOrderStatus.InProduction)
 {
-    <form asp-action="Ship" asp-route-id="@Model.Id" method="post" class="d-inline"><button class="btn btn-success">Sevk et</button></form>
+    <form asp-action="Ship" asp-route-id="@Model.Id" method="post" class="d-inline"><button class="btn btn-success"><partial name="_Icon" model='@("ship")' /> Sevk et</button></form>
 }
 @if (Model.Status == SalesOrderStatus.Open)
 {
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
-    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><partial name="_Icon" model='@("edit")' /> Düzenle</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger"><partial name="_Icon" model='@("delete")' /> Sil</a>
 }
 else { <p class="text-muted">Bu sipariş salt okunurdur. Yalnızca açık siparişler düzenlenebilir veya silinebilir.</p> }
 <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
 <h2 class="h4 mt-4">Bağlı iş emirleri</h2>
-<table class="table"><thead><tr><th>No</th><th>Planlanan</th><th>Üretilen</th><th>Durum</th></tr></thead><tbody>
+<div class="table-responsive" role="region" aria-label="Veri tablosu" tabindex="0"><table class="table"><thead><tr><th scope="col">No</th><th scope="col" class="numeric">Planlanan</th><th scope="col" class="numeric">Üretilen</th><th scope="col">Durum</th></tr></thead><tbody>
 @foreach (var work in Model.WorkOrders.OrderByDescending(w => w.Id))
 {
-    <tr><td><a asp-controller="WorkOrders" asp-action="Details" asp-route-id="@work.Id">@work.WorkOrderNumber</a></td><td>@work.Quantity.ToString("N3")</td><td>@work.ProducedQuantity.ToString("N3")</td><td>@work.Status.GetDisplayName()</td></tr>
+    <tr><td><a asp-controller="WorkOrders" asp-action="Details" asp-route-id="@work.Id">@work.WorkOrderNumber</a></td><td class="numeric">@work.Quantity.ToString("N3")</td><td class="numeric">@work.ProducedQuantity.ToString("N3")</td><td><partial name="_WorkOrderStatusBadge" model="work.Status" /></td></tr>
 }
-</tbody></table>
+@if (Model.WorkOrders.Count == 0) { <tr><td colspan="4" class="text-center py-4">Bağlı iş emri bulunamadı.</td></tr> }
+</tbody></table></div>

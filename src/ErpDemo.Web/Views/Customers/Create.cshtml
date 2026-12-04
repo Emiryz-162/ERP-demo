@@ -1,5 +1,5 @@
 @model Customer
 @{ ViewData["Title"] = "Yeni Müşteri"; }
-<h1>Yeni Müşteri</h1>
-<div class="row"><div class="col-lg-6"><form asp-action="Create" method="post"><partial name="_CustomerForm" model="Model" /></form></div></div>
+<partial name="_PageHeader" model='@("Yeni Müşteri")' />
+<div class="row"><div class="col-lg-6"><form asp-action="Create" method="post" class="form-panel"><partial name="_CustomerForm" model="Model" /></form></div></div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

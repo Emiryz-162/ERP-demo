@@ -1,5 +1,5 @@
 @{ ViewData["Title"] = "Raporlar"; }
-<h1>Raporlar</h1>
+<partial name="_PageHeader" model='@("Raporlar")' />
 <div class="list-group">
     <a asp-action="CriticalStock" class="list-group-item list-group-item-action"><h2 class="h5">Kritik stok</h2>SQL view: kritik seviyedeki malzemeler, eksik miktar ve açık iş emirlerinin kalan bileşen ihtiyacı.</a>
     <a asp-action="OverdueOrders" class="list-group-item list-group-item-action"><h2 class="h5">Geciken siparişler</h2>SQL view: termin tarihi geçmiş, henüz sevk edilmemiş siparişler.</a>

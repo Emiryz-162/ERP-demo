@@ -1,12 +1,14 @@
 @model IEnumerable<StockMovement>
-<div class="table-responsive"><table class="table table-striped align-middle">
-    <thead><tr><th>Tarih</th><th>Malzeme</th><th>Hareket</th><th>Miktar</th><th>Kaynak</th><th>Belge No</th><th>Bakiye</th><th>Açıklama</th></tr></thead>
+<div class="table-responsive" role="region" aria-label="Veri tablosu" tabindex="0"><table class="table list-table table-striped align-middle">
+    <thead><tr><th scope="col">Tarih</th><th scope="col">Malzeme</th><th scope="col">Hareket</th><th scope="col" class="numeric">Miktar</th><th scope="col">Kaynak</th><th scope="col">Belge No</th><th scope="col" class="numeric">Bakiye</th><th scope="col">Açıklama</th></tr></thead>
     <tbody>@foreach (var movement in Model)
     {
         <tr><td>@movement.MovementDate.ToString("dd.MM.yyyy HH:mm")</td>
-            <td><a asp-controller="Materials" asp-action="Details" asp-route-id="@movement.MaterialId">@movement.Material.Code — @movement.Material.Name</a></td>
+            <td class="name-cell"><a asp-controller="Materials" asp-action="Details" asp-route-id="@movement.MaterialId"><span class="text-nowrap">@movement.Material.Code</span> — @movement.Material.Name</a></td>
             <td><span class="badge @(movement.MovementType == MovementType.In ? "bg-success" : "bg-danger")">@movement.MovementType.GetDisplayName()</span></td>
-            <td>@movement.Quantity.ToString("N3") @movement.Material.Unit.GetDisplayName()</td><td>@movement.SourceType.GetDisplayName()</td><td>@movement.SourceDocumentNo</td>
-            <td>@movement.BalanceAfter.ToString("N3")</td><td>@movement.Description</td></tr>
-    }</tbody>
+            <td class="numeric">@movement.Quantity.ToString("N3") @movement.Material.Unit.GetDisplayName()</td><td>@movement.SourceType.GetDisplayName()</td><td>@movement.SourceDocumentNo</td>
+            <td class="numeric">@movement.BalanceAfter.ToString("N3")</td><td class="description-cell">@movement.Description</td></tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="8" class="text-center py-4">Stok hareketi bulunamadı.</td></tr> }
+    </tbody>
 </table></div>

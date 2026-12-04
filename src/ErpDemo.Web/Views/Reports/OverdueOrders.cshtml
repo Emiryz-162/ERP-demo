@@ -1,9 +1,10 @@
 @model List<ErpDemo.Web.Models.Reports.OverdueOrderRow>
 @{ ViewData["Title"] = "Geciken siparişler"; }
-<h1>Geciken siparişler</h1>
+<partial name="_PageHeader" model='@("Geciken siparişler")' />
 <p>SQL view: dbo.vw_OverdueSalesOrders. Termin tarihi bugünden önce olan ve sevk edilmemiş siparişler.</p>
-<a asp-action="OverdueOrders" asp-route-format="csv" class="btn btn-outline-primary mb-3">CSV indir</a>
-<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Sipariş no</th><th>Müşteri</th><th>Ürün kodu</th><th>Ürün adı</th><th>Miktar</th><th>Sipariş tarihi</th><th>Termin tarihi</th><th>Gecikme (gün)</th><th>Durum</th></tr></thead><tbody>
+<a asp-action="OverdueOrders" asp-route-format="csv" class="btn btn-outline-primary mb-3"><partial name="_Icon" model='@("download")' /> CSV indir</a>
+<div class="table-responsive" role="region" aria-label="Veri tablosu" tabindex="0"><table class="table list-table table-striped"><thead><tr><th scope="col">Sipariş no</th><th scope="col">Müşteri</th><th scope="col">Ürün kodu</th><th scope="col">Ürün adı</th><th scope="col" class="numeric">Miktar</th><th scope="col">Sipariş tarihi</th><th scope="col">Termin tarihi</th><th scope="col" class="numeric">Gecikme (gün)</th><th scope="col">Durum</th></tr></thead><tbody>
 @foreach (var row in Model)
-{ <tr><td>@row.OrderNumber</td><td>@row.CustomerName</td><td>@row.ProductCode</td><td>@row.ProductName</td><td>@row.Quantity.ToString("N3")</td><td>@row.OrderDate.ToString("dd.MM.yyyy")</td><td>@row.DueDate.ToString("dd.MM.yyyy")</td><td>@row.DaysOverdue</td><td>@row.Status.GetDisplayName()</td></tr> }
+{ <tr class="table-danger"><td>@row.OrderNumber</td><td class="name-cell">@row.CustomerName</td><td>@row.ProductCode</td><td class="name-cell">@row.ProductName</td><td class="numeric">@row.Quantity.ToString("N3")</td><td>@row.OrderDate.ToString("dd.MM.yyyy")</td><td>@row.DueDate.ToString("dd.MM.yyyy")</td><td class="numeric">@row.DaysOverdue</td><td><partial name="~/Views/SalesOrders/_StatusBadge.cshtml" model="row.Status" /></td></tr> }
+@if (Model.Count == 0) { <tr><td colspan="9" class="text-center py-4">Geciken sipariş bulunamadı.</td></tr> }
 </tbody><tfoot><tr><td colspan="9">Toplam @Model.Count geciken sipariş</td></tr></tfoot></table></div>

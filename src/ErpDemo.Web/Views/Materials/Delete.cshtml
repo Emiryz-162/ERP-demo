@@ -2,12 +2,12 @@
 @{
     ViewData["Title"] = "Malzeme Sil";
 }
-<h1>Malzeme Sil</h1>
+<partial name="_PageHeader" model='@("Malzeme Sil")' />
 <div class="alert alert-warning">Bu malzemeyi silmek istediğinizden emin misiniz?</div>
 <partial name="_MaterialDetails" model="Model" />
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-panel">
     <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">Malzemeyi sil</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    <button type="submit" class="btn btn-danger"><partial name="_Icon" model='@("delete")' /> Malzemeyi sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary"><partial name="_Icon" model='@("cancel")' /> Vazgeç</a>
 </form>
 

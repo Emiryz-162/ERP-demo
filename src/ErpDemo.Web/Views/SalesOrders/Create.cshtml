@@ -1,6 +1,6 @@
 @model ErpDemo.Web.ViewModels.SalesOrderFormViewModel
 @{ ViewData["Title"] = "Yeni Sipariş"; }
-<h1>Yeni Sipariş</h1>
+<partial name="_PageHeader" model='@("Yeni Sipariş")' />
 <p class="text-muted">Sipariş numarası otomatik oluşturulur. Yeni sipariş açık durumunda kaydedilir.</p>
-<div class="row"><div class="col-lg-6"><form asp-action="Create" method="post"><partial name="_OrderForm" model="Model" /></form></div></div>
+<div class="row"><div class="col-lg-6"><form asp-action="Create" method="post" class="form-panel"><partial name="_OrderForm" model="Model" /></form></div></div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
